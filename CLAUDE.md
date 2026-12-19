@@ -32,7 +32,7 @@ npm run format    # prettier: ancho 100, comillas dobles, coma final
 - No hay tests. Para comprobar un cambio: `npx tsc --noEmit`, `npm run lint` (0 errores) y `npm run build`, y mirarlo en el navegador con tamaño de teléfono.
 - Si se cambian dependencias, `bun.lock` queda desactualizado (aquí no hay bun): avisarlo.
 - `bunfig.toml` no instala versiones con menos de 24 h. Preguntar antes de agregar una excepción ahí.
-- Publicar (`npm run deploy` o el workflow) deja la app pública: solo cuando Andres lo pida.
+- Publicada en https://andresx94.github.io/golden-chip/. Se publica solo corriendo el workflow "Publicar en GitHub Pages" (ver IMPLEMENTACION.md), y solo cuando Andres lo pida. No usar `npm run deploy`.
 
 ## Convenciones
 

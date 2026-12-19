@@ -4,12 +4,16 @@ Lo que falta hacer, lo que se podría mejorar y lo que hay que decidir. Cómo es
 
 ## Por decidir (Andres)
 
-- [ ] **Login de `gh` del proyecto y subir las ramas.** Hay que crear la sesión de `gh` propia del proyecto (`.gh/`, ignorada en git) para subir sin usar las credenciales guardadas en Windows, que pueden ser las de la cuenta del trabajo. Nunca guardar tokens en el repo ni en la config global. Ramas locales listas: `docs/claude-md` y `feat/pwa-review`.
-- [ ] **Publicar la app.** Para instalarla en el teléfono tiene que estar en internet con HTTPS. Al 2026-12-19 no estaba publicada (no existe la rama `gh-pages`). Opciones en IMPLEMENTACION.md → "Publicar". Quedaría pública: decidir si está bien, y si el repo es público o privado (Pages en un repo privado necesita plan de pago).
+- [ ] **Probar en el teléfono** la versión publicada (https://andresx94.github.io/golden-chip/): instalarla, usar una noche y abrirla en modo avión. El service worker no se pudo comprobar desde el navegador de Claude con el sitio publicado (en local sí funcionó).
+- [ ] **Rama `gh-pages`** en GitHub: tiene la versión vieja y ya no se usa. Se puede borrar.
+- [ ] **Avisos de GitHub Actions:** `actions/checkout@v4` y `upload-pages-artifact@v3` usan Node 20, que GitHub ya da por viejo. Subir de versión cuando haya una nueva.
 - [ ] **`package-lock.json` suelto.** Se usa porque en esta PC no hay bun. Opciones: ignorarlo en `.gitignore`, versionarlo y dejar `bun.lock` solo para Lovable, o instalar bun en la PC.
 - [ ] **Lovable.** Se borró el código de TanStack Start (rutas, router, server) porque la app no lo usaba. Si se vuelve a editar desde Lovable, revisar que Lovable no lo recree ni se rompa.
 
-## Hecho en la revisión general (2026-12-19, rama `feat/pwa-review`)
+## Hecho en la revisión general (2026-12-19, PR #1)
+
+- [x] Sesión de `gh` propia del proyecto (`.gh/`, con permiso `workflow`). Las ramas se suben con esa sesión, nunca con las credenciales de Windows.
+- [x] Publicada en GitHub Pages con el workflow (origen "GitHub Actions").
 
 - [x] Se guarda todo en el teléfono: la noche, la historia, el tema y las preferencias sobreviven a recargar o cerrar la app.
 - [x] El tiempo corre: el reloj se actualiza cada 30 s y al volver a la app. El vaso baja 1 ficha por hora, el cielo sigue la hora real y los avisos responden a lo que pasó.
