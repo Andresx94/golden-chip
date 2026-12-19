@@ -6,6 +6,7 @@ import { MoodPill } from "../components/MoodPill";
 import { TabBar } from "./Dashboard";
 import { THEMES, THEME_ORDER, type ThemeId } from "../themes";
 import { SKY_LABELS, SKY_PHASES } from "../logic";
+import { WATER_EVERY_OPTIONS } from "../data";
 import { usePwaInstall } from "../../pwa";
 
 export function SettingsScreen() {
@@ -45,6 +46,15 @@ export function SettingsScreen() {
             value={`${s.chipBudget} fichas`}
             onTap={() => s.goto("choose")}
           />
+          <Row
+            label="Agua"
+            value={`1 cada ${s.prefs.waterEvery} ficha${s.prefs.waterEvery === 1 ? "" : "s"}`}
+            onTap={() => {
+              const i = WATER_EVERY_OPTIONS.indexOf(s.prefs.waterEvery);
+              s.setPref("waterEvery", WATER_EVERY_OPTIONS[(i + 1) % WATER_EVERY_OPTIONS.length]);
+            }}
+          />
+          <Row label="Cómo se juega" value="Ver" onTap={() => s.goto("guide")} />
           {s.night && s.timeline.length > 0 && (
             <Row label="Cerrar la noche" value="Resumen" onTap={() => s.goto("summary")} />
           )}
@@ -96,7 +106,7 @@ export function SettingsScreen() {
         </Group>
 
         <div className="mt-6 text-center text-[11px] text-ink-mute">
-          Golden Chip · v0.2 · No es una app médica.
+          Golden Chip · v0.3 · Es un juego y un estimado, no una app médica. Si tomaste, no manejes.
         </div>
       </div>
       <TabBar />

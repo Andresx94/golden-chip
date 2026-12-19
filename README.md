@@ -4,6 +4,18 @@
 
 Golden Chip es una aplicación de bienestar social que acompaña a las personas durante sus noches. No es una calculadora de alcohol. Es una experiencia visual que ayuda a mantener el ritmo sin juzgar, sin interrumpir, sin números fríos.
 
+## Cómo se juega
+
+- **1 ficha = 1 trago estándar:** una cerveza, una copa de vino o un shot. Un coctel o un doble = 2; un submarino = 3. Los tamaños Grande (×1,5) y Doble (×2) multiplican.
+- **Tu cuerpo gasta 1 ficha por hora.** Las **fichas encima** son lo que llevas ahora: cada trago suma y el tiempo resta. Si tomas más rápido de lo que el cuerpo gasta, se acumulan.
+- **Cómo vas:** un medidor con niveles con humor, de "Fresco como lechuga" a "Más torcido que un sacacorchos", y cuánto falta para volver a **buen ritmo** (1 ficha encima o menos).
+- **Agua:** te toca 1 vaso cada 2 fichas (se cambia en Ajustes). La app lleva la cuenta.
+- **Tu plan:** eliges cuántas fichas quieres gastar en la noche.
+- **Logros:** Hidratado, Con base, Paso de tortuga y Dentro del plan, más un puntaje de ritmo.
+- Cada registro sale en un aviso con **Deshacer**, y en "Mi noche" se puede quitar cualquiera.
+
+Es un juego y un estimado: no es una medida médica ni sirve para saber si puedes manejar. Si tomaste, no manejes.
+
 ---
 
 ## Stack
@@ -26,20 +38,21 @@ src/
 │   ├── components/        # Componentes visuales core
 │   │   ├── GoldenChip     # La chip animada, corazón de la UI
 │   │   ├── LivingSky      # Cielo dinámico que evoluciona con la noche
-│   │   ├── ActiveGlass    # Vaso que representa el Alcohol Activo
-│   │   ├── MoodPill       # Estado emocional del usuario
+│   │   ├── ActiveGlass    # Vaso con las fichas encima
+│   │   ├── NightMeter     # Medidor "Cómo vas" (de Fresco a Torcido)
+│   │   ├── Toast          # Aviso de abajo con "Deshacer"
+│   │   ├── MoodPill       # Etiqueta de estado (vista previa de temas)
 │   │   ├── ChipRow        # Fila de chips gastadas
 │   │   ├── BottomSheet    # Sheet inferior para acciones
 │   │   └── PhoneFrame     # Pantalla completa en el teléfono; marco de teléfono en la PC
 │   ├── screens/           # Pantallas de la app
-│   │   ├── Onboarding     # Splash, Welcome, ChooseNight
-│   │   ├── Dashboard      # Pantalla principal
-│   │   ├── DrinkFlow      # AddDrink, DrinkDetails, ChipCeremony
-│   │   ├── WaterFood      # Agua y comida
-│   │   ├── TimelineMoodNudges  # Timeline, Mood, Nudges
+│   │   ├── Onboarding     # Splash, bienvenida, "Cómo se juega", elegir fichas
+│   │   ├── Dashboard      # Tablero "Cómo vas" y barra de pestañas
+│   │   ├── DrinkFlow      # Hojas + Trago y + Comida, ceremonia de la ficha
+│   │   ├── MyNight        # "Mi noche" (logros y registros) y "Cómo vas" en detalle
 │   │   ├── SummaryHistory # Resumen de noche e historial
 │   │   └── SettingsDesign # Ajustes y temas
-│   ├── data.ts            # Bebidas, tamaños, comidas, moods, nudges
+│   ├── data.ts            # Tragos y fichas, tamaños, comidas, niveles, avisos, guía
 │   ├── logic.ts           # Reglas: fichas activas, cielo según la hora, avisos, puntaje
 │   ├── storage.ts         # Guardado en el teléfono (localStorage)
 │   ├── store.tsx          # Estado global de la app y navegación
@@ -62,19 +75,17 @@ public/
 |---|---|
 | `splash` | Animación de entrada |
 | `welcome` | Bienvenida al usuario |
-| `choose` | Elegir tipo de noche |
-| `dashboard` | Vista principal con cielo, chips y mood |
-| `addDrink` | Sheet para agregar bebida |
-| `drinkDetails` | Detalle de la bebida seleccionada |
-| `chipAnim` | Ceremonia de la Golden Chip |
-| `water` | Registrar agua |
-| `food` | Registrar comida |
-| `timeline` | Línea de tiempo de la noche (se puede quitar un registro) |
-| `mood` | Estado de ánimo y curva real de la noche |
-| `nudges` | Recordatorios suaves |
+| `guide` | "Cómo se juega": 4 tarjetas (también con el botón "?") |
+| `choose` | Elegir las fichas de la noche |
+| `dashboard` | "Cómo vas": fichas encima, nivel, plan, agua, logros y botones + Trago / + Agua / + Comida |
+| `addDrink` | Hoja para elegir tamaño y trago (se guarda con un toque) |
+| `food` | Hoja para elegir comida (se guarda con un toque) |
+| `chipAnim` | La ficha cae al vaso (1 s, se salta al tocar) |
+| `timeline` | "Mi noche": puntaje, logros y registros (Quitar con Deshacer) |
+| `mood` | "Cómo vas" en detalle: curva de la noche y niveles |
 | `summary` | Resumen de la noche; desde aquí se cierra y se guarda |
 | `history` | Noches cerradas (solo en este teléfono) |
-| `settings` | Instalar la app, fichas, tema, cielo, preferencias y borrar datos |
+| `settings` | Instalar la app, fichas, agua cada X fichas, cómo se juega, tema, cielo, preferencias y borrar datos |
 | `themes` | Selector de temas |
 
 ---
@@ -96,7 +107,8 @@ Para probarla como en el teléfono (con service worker): `npm run build` y `npm 
 - El diseño comunica más que los números — el cielo, las chips, el vaso y el mood cuentan la historia
 - Menos información, más contexto
 - Cada interacción debe sentirse premium
-- El producto nunca juzga
+- El producto nunca juzga: el humor se ríe de la noche, nunca de la persona ni de otros
+- Fácil como un juego: todo se registra con un toque y se puede deshacer
 
 ---
 

@@ -12,7 +12,16 @@ Lo que falta hacer, lo que se podría mejorar y lo que hay que decidir. Cómo es
 
 - [ ] **`bun.lock` desactualizado** desde que se quitaron dependencias (rama `perf/transiciones-y-limpieza`). El workflow corre `bun install` sin `--frozen-lockfile`, así que publica igual. Para dejarlo al día: instalar bun en la PC (o `npx bun install`) y subir el `bun.lock` nuevo.
 - [ ] **Probar la fluidez en el teléfono** con la versión nueva: el navegador de Claude corre en segundo plano y no deja medir cuadros por segundo.
-- [ ] **Propuesta de experiencia (UX)** para que la app se entienda como un juego simple: esperando el sí de Andres.
+- [ ] **Probar el juego en una noche real:** ¿se entienden las fichas, el agua cada 2 y los niveles? ¿Los textos dan risa sin molestar? Ajustar `DRINKS`, `LEVELS` y `WATER_EVERY_OPTIONS` en `data.ts` según lo que se vea.
+- [ ] Ideas para después: avisos con notificación cuando toca agua, que el agua tomada antes "adelante" la siguiente, y logros entre noches (rachas).
+
+## Hecho en la experiencia de juego (2026-12-19, rama `feat/juego-intuitivo`)
+
+- [x] Reglas visibles: 1 ficha = 1 trago estándar, el cuerpo gasta 1 por hora, fichas encima, agua cada X fichas, tu plan.
+- [x] Tablero "Cómo vas" con medidor y niveles con humor; cuánto falta para volver a buen ritmo.
+- [x] + Trago, + Agua, + Comida con un toque; aviso con Deshacer; ceremonia de 1 s que se salta.
+- [x] "Mi noche" con puntaje, logros y Quitar (con Deshacer). Guía "Cómo se juega" (al empezar y con "?").
+- [x] Siempre visible: es un estimado y un juego; si tomaste, no manejes.
 
 ## Hecho en rendimiento y limpieza (2026-12-19, rama `perf/transiciones-y-limpieza`)
 

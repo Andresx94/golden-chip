@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "../store";
-import { BUDGET_LABELS, BUDGET_OPTIONS } from "../data";
+import { BUDGET_LABELS, BUDGET_OPTIONS, GUIDE } from "../data";
 import { GoldenChip } from "../components/GoldenChip";
 
 export function SplashScreen() {
@@ -45,9 +45,9 @@ export function WelcomeScreen() {
   const { resetTo, setOnboarded } = useStore();
   const start = () => {
     setOnboarded();
-    resetTo("choose");
+    resetTo("guide");
   };
-  const lines = ["No contamos tragos.", "Cuidamos el ritmo."];
+  const lines = ["Juega tus fichas.", "Cuida el ritmo."];
   return (
     <div className="absolute inset-0 flex flex-col">
       <div className="relative z-10 flex flex-1 flex-col justify-end px-8 pb-14">
@@ -73,7 +73,8 @@ export function WelcomeScreen() {
           transition={{ delay: 1.1, duration: 0.9 }}
           className="mt-5 max-w-[300px] text-[15px] leading-relaxed text-ink-dim"
         >
-          Un compañero tranquilo para la noche. Sin números, sin juicios — solo un ritmo que cuidar.
+          Cada trago cuesta fichas, tu cuerpo las va gastando con el tiempo y la app te dice cómo
+          vas. Con humor y sin juicios.
         </motion.p>
         <motion.button
           initial={{ opacity: 0, y: 20 }}
@@ -84,6 +85,81 @@ export function WelcomeScreen() {
           whileTap={{ scale: 0.97 }}
         >
           Comenzar la noche
+        </motion.button>
+      </div>
+    </div>
+  );
+}
+
+/** "Cómo se juega": cuatro tarjetas. Sale después de la bienvenida y con el botón "?". */
+export function GuideScreen() {
+  const { resetTo, back, night } = useStore();
+  const [i, setI] = useState(0);
+  const card = GUIDE[i];
+  const last = i === GUIDE.length - 1;
+  const finish = () => (night ? back() : resetTo("choose"));
+
+  return (
+    <div className="absolute inset-0 flex flex-col">
+      <div className="relative z-10 flex flex-1 flex-col px-7 pt-8 pb-10">
+        <div className="flex h-10 items-center justify-between">
+          {i > 0 ? (
+            <button onClick={() => setI(i - 1)} className="text-[13px] text-ink-mute">
+              ‹ Anterior
+            </button>
+          ) : night ? (
+            <button onClick={back} className="text-[13px] text-ink-mute">
+              ‹ Atrás
+            </button>
+          ) : (
+            <span />
+          )}
+          <button onClick={finish} className="text-[13px] text-ink-mute">
+            Saltar
+          </button>
+        </div>
+        <div className="text-[12px] uppercase tracking-[0.32em] text-ink-mute">Cómo se juega</div>
+
+        <div className="flex flex-1 items-center">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -24 }}
+              transition={{ duration: 0.2 }}
+            >
+              {card.emoji === "chip" ? (
+                <GoldenChip size={72} idle={false} />
+              ) : (
+                <div className="text-[72px] leading-none">{card.emoji}</div>
+              )}
+              <h2 className="mt-5 font-display text-[36px] leading-[1.05]">{card.title}</h2>
+              <p className="mt-4 text-[16px] leading-relaxed text-ink-dim">{card.text}</p>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <div className="mb-6 flex justify-center gap-2">
+          {GUIDE.map((g, k) => (
+            <button
+              key={g.title}
+              onClick={() => setI(k)}
+              aria-label={`Tarjeta ${k + 1}`}
+              className="h-2 rounded-full transition-all"
+              style={{
+                width: k === i ? 22 : 8,
+                background: k === i ? "var(--accent)" : "rgba(255,255,255,0.2)",
+              }}
+            />
+          ))}
+        </div>
+        <motion.button
+          onClick={() => (last ? finish() : setI(i + 1))}
+          whileTap={{ scale: 0.97 }}
+          className="btn-primary rounded-full py-4 text-center text-[15px] font-semibold"
+        >
+          {last ? (night ? "Entendido" : "Elegir mis fichas") : "Siguiente"}
         </motion.button>
       </div>
     </div>
@@ -109,10 +185,10 @@ export function ChooseNightScreen() {
           )}
         </div>
         <div className="text-[12px] uppercase tracking-[0.32em] text-ink-mute">Elige tu noche</div>
-        <h2 className="mt-2 font-display text-[36px] leading-tight">Define la intención.</h2>
-        <p className="mt-3 max-w-[290px] text-[14px] leading-relaxed text-ink-dim">
-          ¿Cuántas fichas doradas se sienten como una buena noche? Puedes cambiarlo cuando quieras —
-          las fichas son tuyas.
+        <h2 className="mt-2 font-display text-[36px] leading-tight">¿Cuántas fichas hoy?</h2>
+        <p className="mt-3 max-w-[300px] text-[14px] leading-relaxed text-ink-dim">
+          Es tu plan para la noche. 1 ficha ≈ 1 cerveza, 1 copa de vino o 1 shot. Puedes cambiarlo
+          cuando quieras.
         </p>
 
         <div className="mt-8 grid grid-cols-2 gap-3">

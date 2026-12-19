@@ -41,10 +41,15 @@ En el teléfono los cambios de pantalla iban lentos. Las causas y cómo quedó:
 
 - **Datos guardados** (`storage.ts`): `night` (inicio, fichas del plan y lista de registros con su hora real `at`), `history` (noches cerradas, máximo 60), `themeId`, `skyOverride`, `prefs` y `onboarded`. Se guarda en cada cambio. Si lo guardado está dañado, se usan los valores por defecto en vez de romper la app.
 - **Reloj** (`store.tsx`): `now` se actualiza cada 30 s y al volver a la app (`visibilitychange`, `focus`). Todo lo que depende del tiempo se calcula desde `now`, así que se mantiene al día aunque el teléfono haya estado bloqueado.
-- **Fichas activas** (`activeChips`): cada trago suma sus fichas y se resta **1 ficha por hora** (`CHIPS_PER_HOUR`). El vaso se ve lleno con 5 fichas activas (`FULL_GLASS_CHIPS`). Es una forma visual, **no una medida médica**.
-- **Ánimo:** según las fichas activas (`moodFor`).
+- **Fichas por trago** (`data.ts`, `DRINKS` y `SIZES`): 1 ficha = 1 trago estándar (cerveza, copa de vino, shot). Coctel y doble = 2, submarino = 3. Grande ×1,5 y Doble ×2, redondeado y mínimo 1 (`chipsForDrink`).
+- **Fichas encima** (`activeChips`): cada trago suma sus fichas y se resta **1 ficha por hora** (`CHIPS_PER_HOUR`). El store lo redondea a un decimal para que el número, el nivel y el medidor coincidan. El vaso y el medidor se llenan con 8 (`FULL_GLASS_CHIPS`). Es un estimado para jugar, **no una medida médica**.
+- **Niveles** (`LEVELS`, `levelFor`, `adviceFor`): según las fichas encima, con humor y colores suaves. Desde 6 dice "hoy no manejas".
+- **Buen ritmo** (`minutesToPace`): 1 ficha encima o menos (`PACE_CHIPS`); el tablero dice cuánto falta para volver.
+- **Agua** (`waterOwed`): toca 1 vaso cada `prefs.waterEvery` fichas gastadas (2 por defecto, de 1 a 4 en Ajustes).
+- **Logros** (`badgesFor`): Hidratado, Con base, Paso de tortuga (2 o más tragos sin pasar de 2 encima) y Dentro del plan. **Puntaje** (`rhythmScore`): resta pasarse del plan, deber agua y acumular más de 2 encima; comer suma.
+- **Registrar:** "+ Agua" guarda con un toque; "+ Trago" y "+ Comida" abren una hoja y guardan al tocar la opción. Todo registro muestra un aviso (`Toast`, 6 s) con **Deshacer**; quitar desde "Mi noche" también se puede deshacer.
 - **Cielo:** según la hora real (`skyPhaseFor`), o fijo si se eligió uno en Ajustes.
-- **Avisos** (`nudgesFor`): dependen de lo que pasó: agua (más de 45 min sin agua), comida (más de 2 h), trago reciente, plan superado.
+- **Avisos** (`nudgesFor`): dependen de lo que pasó: taxi (6 o más encima), agua que toca, plan superado, trago reciente, comida (más de 2 h).
 - **Cerrar la noche:** el resumen guarda la noche en la historia y deja todo listo para la siguiente.
 - **Navegación:** la app tiene su propia pila de pantallas, enlazada con el historial del navegador, así que **el botón atrás de Android** vuelve a la pantalla anterior en vez de cerrar la app. Las pestañas de abajo y el final de cada flujo (`resetTo`) limpian la pila, para que atrás no repita un trago ya guardado.
 
