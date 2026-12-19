@@ -1,22 +1,21 @@
 export type ScreenId =
   | "splash"
   | "welcome"
+  | "guide"
   | "choose"
   | "dashboard"
   | "addDrink"
-  | "drinkDetails"
-  | "chipAnim"
-  | "water"
   | "food"
+  | "chipAnim"
   | "timeline"
   | "mood"
-  | "nudges"
   | "summary"
   | "history"
   | "settings"
   | "themes";
 
-export type DrinkKind = "beer" | "wine" | "whisky" | "cocktail" | "champagne";
+export type DrinkKind =
+  "beer" | "wine" | "shot" | "mixed" | "champagne" | "cocktail" | "double" | "submarine";
 
 /** Un registro de la noche. `at` es la hora real (ms desde 1970). */
 export type TimelineEvent = {
@@ -54,4 +53,6 @@ export type Prefs = {
   haptics: boolean;
   reduceMotion: boolean;
   quiet: boolean;
+  /** Cada cuántas fichas toca un vaso de agua. */
+  waterEvery: number;
 };

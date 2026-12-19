@@ -29,17 +29,16 @@ const INK_MUTE = "rgba(11,11,16,0.6)";
 export function SummaryScreen() {
   const s = useStore();
   const night = s.night;
-  const score = night ? rhythmScore(night) : 100;
-  const drinks = s.timeline.filter((e) => e.kind === "drink").length;
+  const score = night ? rhythmScore(night, s.prefs.waterEvery) : 100;
+  const earned = s.badges.filter((b) => b.earned);
 
-  const notes: string[] = [];
-  if (s.foodCount > 0) notes.push("🌮 Comiste algo: eso ayudó a mantener el ritmo.");
+  const notes: string[] = earned.map((b) => `${b.emoji} Logro: ${b.label}`);
   if (s.waterCount > 0)
     notes.push(
       `💧 ${s.waterCount} vaso${s.waterCount === 1 ? "" : "s"} de agua, silenciosamente heroico${s.waterCount === 1 ? "" : "s"}.`,
     );
-  if (drinks > 0 && s.chipsSpent <= s.chipBudget) notes.push("🌙 Te quedaste dentro de tu plan.");
   if (s.chipsSpent > s.chipBudget) notes.push("🛌 Hoy toca agua, comida y buen descanso.");
+  if (s.activeChips >= 3) notes.push("🚕 Todavía llevas fichas encima: hoy no manejas.");
 
   const close = () => {
     s.endNight();

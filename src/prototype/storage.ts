@@ -22,7 +22,7 @@ export const DEFAULT_SAVED: Saved = {
   draftBudget: 6,
   themeId: "goldenHour",
   skyOverride: null,
-  prefs: { haptics: true, reduceMotion: false, quiet: false },
+  prefs: { haptics: true, reduceMotion: false, quiet: false, waterEvery: 2 },
   night: null,
   history: [],
 };
@@ -69,6 +69,7 @@ export function loadSaved(): Saved {
         haptics: prefs.haptics !== false,
         reduceMotion: prefs.reduceMotion === true,
         quiet: prefs.quiet === true,
+        waterEvery: Math.min(4, Math.max(1, Math.round(num(prefs.waterEvery, 2)))),
       },
       night: readNight(v.night),
       history: Array.isArray(v.history)

@@ -7,8 +7,11 @@ const HOUR = 60 * MINUTE;
 
 /** Cuántas fichas "se van" por hora. No es una medida médica: solo da forma al vaso. */
 export const CHIPS_PER_HOUR = 1;
-/** Fichas activas con las que el vaso se ve lleno. */
-export const FULL_GLASS_CHIPS = 5;
+/** Fichas encima con las que el vaso y el medidor se ven llenos. */
+export const FULL_GLASS_CHIPS = 8;
+/** "A buen ritmo" = no llevar más de esto encima (1 trago por hora). */
+export const PACE_CHIPS = 1;
+export const DEFAULT_WATER_EVERY = 2;
 
 export function chipsForDrink(kind: DrinkKind, mult: number) {
   const d = DRINKS.find((x) => x.kind === kind) ?? DRINKS[0];
@@ -39,6 +42,72 @@ export function activeChips(events: TimelineEvent[], now: number) {
 
 export function glassLevelFor(active: number) {
   return Math.min(1, active / FULL_GLASS_CHIPS);
+}
+
+/** Vasos de agua que te tocan y todavía no tomaste: 1 cada `every` fichas gastadas. */
+export function waterOwed(events: TimelineEvent[], every: number) {
+  const due = Math.floor(chipsSpent(events) / Math.max(1, every));
+  return Math.max(0, due - countOf(events, "water"));
+}
+
+/** Lo más alto que llegaron las fichas encima en la noche (justo después de cada trago). */
+export function peakChips(events: TimelineEvent[]) {
+  let peak = 0;
+  for (const e of events) if (e.kind === "drink") peak = Math.max(peak, activeChips(events, e.at));
+  return peak;
+}
+
+/** Minutos hasta volver a "buen ritmo" (1 ficha encima o menos). 0 si ya estás. */
+export function minutesToPace(active: number) {
+  if (active <= PACE_CHIPS + 0.01) return 0;
+  return Math.ceil(((active - PACE_CHIPS) / CHIPS_PER_HOUR) * 60);
+}
+
+/** "1,5" con coma y sin decimales de más. */
+export function chipsLabel(n: number) {
+  const r = Math.round(n * 10) / 10;
+  return Number.isInteger(r) ? String(r) : r.toFixed(1).replace(".", ",");
+}
+
+export type Badge = { id: string; emoji: string; label: string; hint: string; earned: boolean };
+
+/** Logros de la noche: se encienden mientras juegas. */
+export function badgesFor(night: Night | null, waterEvery: number): Badge[] {
+  const events = night?.events ?? [];
+  const drinks = countOf(events, "drink");
+  const water = countOf(events, "water");
+  const food = countOf(events, "food");
+  const spent = chipsSpent(events);
+  return [
+    {
+      id: "water",
+      emoji: "💧",
+      label: "Hidratado",
+      hint: `Toma el agua que te toca (1 cada ${waterEvery} ficha${waterEvery === 1 ? "" : "s"}).`,
+      earned: drinks > 0 && water > 0 && waterOwed(events, waterEvery) === 0,
+    },
+    {
+      id: "food",
+      emoji: "🌮",
+      label: "Con base",
+      hint: "Come algo durante la noche.",
+      earned: food > 0,
+    },
+    {
+      id: "pace",
+      emoji: "🐢",
+      label: "Paso de tortuga",
+      hint: "Toma 2 o más sin pasar de 2 fichas encima.",
+      earned: drinks >= 2 && peakChips(events) <= 2 + 0.01,
+    },
+    {
+      id: "plan",
+      emoji: "🎯",
+      label: "Dentro del plan",
+      hint: "No gastes más fichas de las que elegiste.",
+      earned: drinks > 0 && night !== null && spent <= night.budget,
+    },
+  ];
 }
 
 /** El cielo sigue la hora real del teléfono. */
@@ -80,22 +149,23 @@ function lastAt(events: TimelineEvent[], kind: TimelineEvent["kind"]) {
 const nudge = (id: string) => NUDGES.find((n) => n.id === id)!;
 
 /** Avisos que tienen sentido ahora mismo, del más importante al menos. */
-export function nudgesFor(night: Night | null, now: number): Nudge[] {
-  if (!night || night.events.length === 0) return [nudge("n6"), nudge("n7")];
+export function nudgesFor(night: Night | null, now: number, waterEvery: number): Nudge[] {
+  if (!night || night.events.length === 0) return [nudge("start"), nudge("calm")];
   const { events, budget, startedAt } = night;
   const drinks = countOf(events, "drink");
   const spent = chipsSpent(events);
+  const active = activeChips(events, now);
   const lastDrink = lastAt(events, "drink");
-  const lastWater = lastAt(events, "water") || startedAt;
   const lastFood = lastAt(events, "food") || startedAt;
   const list: Nudge[] = [];
 
-  if (drinks > 0 && spent >= budget) list.push(nudge("n9"));
-  if (lastDrink && now - lastDrink < 30 * MINUTE) list.push(nudge("n5"));
-  if (drinks > 0 && now - lastWater > 45 * MINUTE) list.push(nudge("n1"));
-  if (drinks >= 2 && now - lastFood > 2 * HOUR) list.push(nudge("n3"), nudge("n2"));
-  if (drinks > 0 && spent < budget) list.push(nudge("n4"));
-  if (list.length === 0) list.push(nudge("n7"), nudge("n8"));
+  if (active >= 6) list.push(nudge("taxi"));
+  if (waterOwed(events, waterEvery) > 0) list.push(nudge("water"));
+  if (drinks > 0 && spent >= budget) list.push(nudge("plan"));
+  if (lastDrink && now - lastDrink < 30 * MINUTE) list.push(nudge("recent"));
+  if (drinks >= 2 && now - lastFood > 2 * HOUR) list.push(nudge("food"));
+  if (drinks > 0 && spent < budget && active <= 2) list.push(nudge("pace"));
+  if (list.length === 0) list.push(nudge("calm"), nudge("dj"));
   return list;
 }
 
@@ -106,14 +176,17 @@ export function verdictFor(spent: number, budget: number) {
   return "Una noche generosa. Hoy toca descansar.";
 }
 
-/** Puntaje 30–100 del ritmo: agua y comida ayudan, pasarse del plan resta. */
-export function rhythmScore(night: Night) {
+/**
+ * Puntaje 30–100 del ritmo: pasarse del plan, deber agua o acumular muchas fichas encima
+ * resta; comer suma.
+ */
+export function rhythmScore(night: Night, waterEvery: number) {
   const { events, budget } = night;
-  const drinks = countOf(events, "drink");
-  const water = countOf(events, "water");
   const food = countOf(events, "food");
   const over = Math.max(0, chipsSpent(events) - budget);
-  const score = 100 - over * 10 - Math.max(0, drinks - water) * 4 + Math.min(food, 2) * 3;
+  const piled = Math.max(0, peakChips(events) - 2);
+  const score =
+    100 - over * 10 - waterOwed(events, waterEvery) * 6 - piled * 6 + Math.min(food, 2) * 3;
   return Math.max(30, Math.min(100, Math.round(score)));
 }
 
