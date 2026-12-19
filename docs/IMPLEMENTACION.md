@@ -67,11 +67,12 @@ npx tsc --noEmit
 
 ## Publicar
 
-La app usa `base: "/golden-chip/"` (en `vite.config.ts`), pensada para **GitHub Pages** en `https://<usuario>.github.io/golden-chip/`. Al 2026-12-19 **no estaba publicada** (no existía la rama `gh-pages`). Hay dos formas:
+**Dirección:** https://andresx94.github.io/golden-chip/ (GitHub Pages, gratis porque el repo es público).
 
-1. **A mano:** `npm run deploy` compila y sube `dist/` a la rama `gh-pages`. Después, en GitHub: Settings → Pages → "Deploy from a branch" → `gh-pages`.
-2. **Con GitHub Actions:** `.github/workflows/deploy.yml` (se corre a mano, desde la pestaña Actions → "Publicar en GitHub Pages" → Run workflow). Antes: Settings → Pages → Source: "GitHub Actions".
+**Cómo se publica:** GitHub → Actions → "Publicar en GitHub Pages" → Run workflow (rama `master`). Compila con bun en GitHub y publica `dist/`. Desde la PC: `$env:GH_CONFIG_DIR = "$PWD\.gh"; gh workflow run deploy.yml --repo Andresx94/golden-chip --ref master`.
 
-Publicar deja la app **pública** en internet: hacerlo solo cuando Andres lo pida. Si el repo es privado, GitHub Pages necesita un plan de pago.
+- Unir a `master` **no** publica solo: hay que correr el workflow.
+- Desde el 2026-12-19 Pages usa "GitHub Actions" como origen. Antes publicaba desde la rama `gh-pages` (`npm run deploy`), que sigue en GitHub con la versión vieja y ya no se usa: se puede borrar. No usar `npm run deploy`: sube con las credenciales de Windows, que pueden ser las de la cuenta del trabajo.
+- Publicar deja la app **pública** en internet: hacerlo solo cuando Andres lo pida.
 
 Si algún día se publica en otra dirección (otro dominio o la raíz), hay que cambiar `base` en `vite.config.ts`. El manifest y el service worker usan rutas relativas, así que se adaptan solos.
