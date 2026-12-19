@@ -47,8 +47,7 @@ src/
 │   ├── types.ts           # Tipos TypeScript
 │   └── Prototype.tsx      # Entrada de la app
 ├── pwa.ts                 # Service worker y botón "Instalar"
-├── components/ui/         # Componentes shadcn/ui (de la plantilla, sin uso hoy)
-└── lib/                   # Utilidades
+└── styles.css             # Tailwind, temas y animaciones CSS
 public/
 ├── manifest.webmanifest   # Datos para instalar la app
 ├── sw.js                  # Service worker (offline y actualizaciones)

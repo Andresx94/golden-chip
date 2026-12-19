@@ -10,6 +10,15 @@ Lo que falta hacer, lo que se podría mejorar y lo que hay que decidir. Cómo es
 - [ ] **`package-lock.json` suelto.** Se usa porque en esta PC no hay bun. Opciones: ignorarlo en `.gitignore`, versionarlo y dejar `bun.lock` solo para Lovable, o instalar bun en la PC.
 - [ ] **Lovable.** Se borró el código de TanStack Start (rutas, router, server) porque la app no lo usaba. Si se vuelve a editar desde Lovable, revisar que Lovable no lo recree ni se rompa.
 
+- [ ] **`bun.lock` desactualizado** desde que se quitaron dependencias (rama `perf/transiciones-y-limpieza`). El workflow corre `bun install` sin `--frozen-lockfile`, así que publica igual. Para dejarlo al día: instalar bun en la PC (o `npx bun install`) y subir el `bun.lock` nuevo.
+- [ ] **Probar la fluidez en el teléfono** con la versión nueva: el navegador de Claude corre en segundo plano y no deja medir cuadros por segundo.
+- [ ] **Propuesta de experiencia (UX)** para que la app se entienda como un juego simple: esperando el sí de Andres.
+
+## Hecho en rendimiento y limpieza (2026-12-19, rama `perf/transiciones-y-limpieza`)
+
+- [x] Cambios de pantalla rápidos: un solo cielo, sin `mode="wait"`, animaciones que se repiten en CSS, sin blur (detalle en IMPLEMENTACION.md).
+- [x] Se quitaron `src/components/ui/` (shadcn), `src/hooks/`, `src/lib/`, `components.json`, `tw-animate-css`, `vite-tsconfig-paths` (ahora `resolve.tsconfigPaths` de Vite 8), `gh-pages` y el script `deploy`, y unas 50 dependencias sin uso. CSS de 72 KB a 25 KB.
+
 ## Hecho en la revisión general (2026-12-19, PR #1)
 
 - [x] Sesión de `gh` propia del proyecto (`.gh/`, con permiso `workflow`). Las ramas se suben con esa sesión, nunca con las credenciales de Windows.
@@ -30,9 +39,7 @@ Lo que falta hacer, lo que se podría mejorar y lo que hay que decidir. Cómo es
 ## Mejoras posibles
 
 - [ ] **Probar en un teléfono real** (Android e iPhone) cuando esté publicada: instalar, usar una noche entera, modo avión.
-- [ ] **Dependencias que sobran** en `package.json`: `@tanstack/*`, gran parte de Radix/shadcn, `recharts`, `react-hook-form`, `zod`, etc. No entran en el build, pero hacen lenta la instalación. Quitarlas pide regenerar `bun.lock` con bun.
 - [ ] **Tests** de `logic.ts` (fichas activas, avisos, puntaje) con Vitest, y un CI que corra `tsc`, `lint` y `build`.
 - [ ] **Exportar o respaldar** la historia (por ejemplo a un archivo), ya que solo vive en el teléfono.
 - [ ] **Avisos con notificación** del sistema (por ejemplo, recordar agua) usando el service worker. Pide permiso al usuario.
 - [ ] Revisar textos y colores del resumen con algunos temas (texto oscuro sobre cielo oscuro).
-- [ ] `vite-tsconfig-paths` se puede reemplazar por `resolve.tsconfigPaths: true` de Vite 8.

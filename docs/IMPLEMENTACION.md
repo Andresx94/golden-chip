@@ -25,7 +25,17 @@ Una página web (SPA de React + Vite) que se **instala como app** en el teléfon
 | `src/prototype/data.ts` | Textos fijos: tragos, tamaños, comidas, avisos, ánimos. |
 | `src/prototype/screens/` | Pantallas. `components/`: ficha, vaso, cielo, marco de teléfono. |
 
-`src/components/ui/` son componentes de shadcn que vinieron con la plantilla de Lovable; la app no los usa hoy (Vite no los mete en el build).
+Las únicas dependencias de la app son `react`, `react-dom` y `framer-motion`. Los componentes de shadcn, Radix, TanStack y demás que trajo la plantilla de Lovable se quitaron el 2026-12-19 porque no se usaban.
+
+## Animaciones y rendimiento en el teléfono
+
+En el teléfono los cambios de pantalla iban lentos. Las causas y cómo quedó:
+
+- **Cielo (`LivingSky`):** antes cada pantalla montaba el suyo (con 40 a 90 partículas animadas por JavaScript y el fondo apareciendo en 1,4 s). Ahora hay **uno solo** en `Prototype.tsx`, fuera de las pantallas; `skyFor()` decide el cielo de cada pantalla. En pantallas táctiles usa el 40 % de las partículas (70 % en la PC).
+- **Cambio de pantalla:** antes `AnimatePresence mode="wait"` esperaba a que la pantalla saliera (0,35 s) para montar la nueva y animarla (otros 0,35 s). Ahora la nueva entra a la vez que la otra se va (0,18 s y 0,1 s), solo con opacidad.
+- **Lo que se repite sin fin** (partículas, brillo del cielo, fichas, vaso): animaciones CSS en `styles.css` (`sky-*`, `chip-sway`, `glass-bob`) que solo cambian opacidad o transform, así el navegador las hace en la GPU.
+- **Sin blur:** el brillo del cielo es un degradado radial (no hace falta `blur-3xl`) y `glass-panel` ya no usa `backdrop-filter` (en Chrome de Android no se aplicaba igual: el CSS compilado solo dejaba la versión `-webkit-`).
+- **Movimiento reducido:** el del sistema o el de Ajustes apaga las animaciones CSS (clase `reduce-motion` en el marco) y las de framer-motion (`MotionConfig`).
 
 ## Cómo funciona la noche
 

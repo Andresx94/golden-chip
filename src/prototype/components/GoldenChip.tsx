@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { useStore } from "../store";
 
 type Props = {
@@ -12,11 +11,9 @@ export function GoldenChip({ size = 44, spent = false, idle = true, label }: Pro
   const { theme } = useStore();
   const c = theme.chip;
   return (
-    <motion.div
-      className="relative rounded-full"
+    <div
+      className={`relative rounded-full ${idle && !spent ? "chip-sway" : ""}`}
       style={{ width: size, height: size }}
-      animate={idle && !spent ? { rotate: [0, 1.5, 0, -1.5, 0] } : undefined}
-      transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
     >
       <div
         className="absolute inset-0 rounded-full"
@@ -56,6 +53,6 @@ export function GoldenChip({ size = 44, spent = false, idle = true, label }: Pro
           {label}
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }

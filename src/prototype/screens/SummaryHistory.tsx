@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 import { useStore } from "../store";
-import { LivingSky } from "../components/LivingSky";
 import type { SkyPhase } from "../types";
 import { TabBar } from "./Dashboard";
 import {
@@ -49,7 +48,6 @@ export function SummaryScreen() {
 
   return (
     <div className="absolute inset-0 flex flex-col">
-      <LivingSky phase="goldenHour" />
       <div className="relative z-10 flex flex-1 flex-col overflow-y-auto no-scrollbar px-6 pt-6 pb-10">
         <button
           onClick={() => s.back()}
@@ -151,7 +149,6 @@ export function HistoryScreen() {
   const s = useStore();
   return (
     <div className="absolute inset-0 flex flex-col">
-      <LivingSky phase={s.skyPhase} />
       <div className="relative z-10 flex flex-1 flex-col px-6 pt-6 pb-24">
         <div className="text-[11px] uppercase tracking-[0.32em] text-ink-mute">Memoria</div>
         <h2 className="font-display text-[32px] leading-tight">Noches como postales.</h2>

@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useStore, chipsForDrink } from "../store";
-import { LivingSky } from "../components/LivingSky";
 import { BottomSheet } from "../components/BottomSheet";
 import { DRINKS, SIZES } from "../data";
 import { glassLevelFor } from "../logic";
@@ -21,7 +20,7 @@ export function AddDrinkSheet() {
             key={d.kind}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: i * 0.05, duration: 0.4 }}
+            transition={{ delay: i * 0.03, duration: 0.25 }}
             whileTap={{ scale: 0.96 }}
             onClick={() => {
               s.setPending({ kind: d.kind, sizeId: "regular", chips: chipsForDrink(d.kind, 1) });
@@ -55,7 +54,6 @@ export function DrinkDetailsScreen() {
 
   return (
     <div className="absolute inset-0 flex flex-col">
-      <LivingSky phase={s.skyPhase} />
       <div className="relative z-10 flex flex-1 flex-col px-6 pt-6 pb-8">
         <button onClick={() => s.back()} className="text-[13px] text-ink-mute">
           ‹ Atrás
@@ -156,7 +154,6 @@ export function ChipCeremonyScreen() {
 
   return (
     <div className="absolute inset-0 flex flex-col">
-      <LivingSky phase={s.skyPhase} />
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-10">
         <motion.div
           initial={{ opacity: 0 }}

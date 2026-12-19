@@ -1,6 +1,5 @@
 @import "tailwindcss" source(none);
 @source "../src";
-@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -65,8 +64,6 @@
   --glass-bg-1: rgba(255, 255, 255, 0.06);
   --glass-bg-2: rgba(255, 255, 255, 0.02);
   --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-blur: 24px;
-  --glass-sat: 140%;
 }
 
 /* Golden Hour is default (mirrors :root above) */
@@ -105,8 +102,6 @@
   --glass-bg-1: rgba(200, 215, 240, 0.08);
   --glass-bg-2: rgba(200, 215, 240, 0.02);
   --glass-border: rgba(200, 215, 240, 0.14);
-  --glass-blur: 30px;
-  --glass-sat: 150%;
 }
 
 [data-theme="neonNight"] {
@@ -141,8 +136,6 @@
   --glass-bg-1: rgba(140, 120, 255, 0.09);
   --glass-bg-2: rgba(34, 211, 238, 0.03);
   --glass-border: rgba(140, 180, 255, 0.14);
-  --glass-blur: 26px;
-  --glass-sat: 160%;
 }
 
 [data-theme="lounge"] {
@@ -177,8 +170,6 @@
   --glass-bg-1: rgba(255, 225, 170, 0.06);
   --glass-bg-2: rgba(120, 90, 40, 0.04);
   --glass-border: rgba(214, 177, 94, 0.16);
-  --glass-blur: 22px;
-  --glass-sat: 130%;
 }
 
 @layer base {
@@ -206,8 +197,6 @@
 
 @utility glass-panel {
   background: linear-gradient(180deg, var(--glass-bg-1), var(--glass-bg-2));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   border: 1px solid var(--glass-border);
 }
 
@@ -247,6 +236,148 @@
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
+}
+
+/*
+ * Animaciones que se repiten (cielo, fichas, vaso). Son CSS y solo cambian opacidad o
+ * transform, así el teléfono las hace en la GPU sin ocupar JavaScript.
+ */
+.sky-anim {
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-fill-mode: backwards;
+}
+.sky-drift {
+  animation-name: sky-drift;
+}
+.sky-breathe {
+  animation-name: sky-breathe;
+}
+.sky-twinkle {
+  animation-name: sky-twinkle;
+}
+.sky-pulse {
+  animation-name: sky-pulse;
+}
+.sky-ember {
+  animation-name: sky-ember;
+}
+.sky-shoot {
+  opacity: 0;
+  animation: sky-shoot 23.6s ease-out 6s infinite;
+}
+.chip-sway {
+  animation: chip-sway 6s ease-in-out infinite;
+}
+.glass-bob {
+  animation: glass-bob 5s ease-in-out infinite;
+}
+
+@keyframes sky-drift {
+  0%,
+  100% {
+    transform: translateX(-5%) scale(1);
+  }
+  50% {
+    transform: translateX(5%) scale(1.08);
+  }
+}
+@keyframes sky-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+@keyframes sky-twinkle {
+  0% {
+    opacity: 0;
+  }
+  33% {
+    opacity: 0.9;
+  }
+  66% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0.9;
+  }
+}
+@keyframes sky-pulse {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+@keyframes sky-ember {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+}
+@keyframes sky-shoot {
+  0% {
+    opacity: 0;
+    transform: translate(-80px, -20px) rotate(18deg);
+  }
+  3.4% {
+    opacity: 1;
+  }
+  6.8%,
+  100% {
+    opacity: 0;
+    transform: translate(320px, 80px) rotate(18deg);
+  }
+}
+@keyframes chip-sway {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(1.5deg);
+  }
+  75% {
+    transform: rotate(-1.5deg);
+  }
+}
+@keyframes glass-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* Movimiento reducido: el del sistema o el de Ajustes (clase en el marco). */
+@media (prefers-reduced-motion: reduce) {
+  .sky-anim,
+  .chip-sway,
+  .glass-bob {
+    animation: none;
+  }
+}
+.reduce-motion .sky-anim,
+.reduce-motion .chip-sway,
+.reduce-motion .glass-bob {
+  animation: none;
 }
 
 /* Theme transitions */
