@@ -1,50 +1,51 @@
 # Golden Chip
 
-Prototipo visual de una app móvil de bienestar social que acompaña la noche ("Disfruta la noche. Mantén el ritmo."). Lleva bebidas como "chips", agua, comida, ánimo y avisos suaves, sin juzgar. La idea del producto y la lista de pantallas están en el [README.md](README.md).
+App móvil de bienestar social que acompaña la noche ("Disfruta la noche. Mantén el ritmo."). Lleva los tragos como "fichas", el agua, la comida, el ánimo y avisos suaves, sin juzgar. Es una página web que se instala en el teléfono (PWA), sin servidor ni cuentas.
 
+- Qué es el producto y sus pantallas: [README.md](README.md).
+- **Cómo está hecha, cómo probar y cómo publicar:** [docs/IMPLEMENTACION.md](docs/IMPLEMENTACION.md).
+- **Pendientes, dudas y cosas a revisar:** [docs/PENDIENTES.md](docs/PENDIENTES.md). Leerlo al empezar y tenerlo al día.
 - Repo: `Andresx94/golden-chip`, rama `master`.
-- Conectado a **Lovable**: leer [AGENTS.md](AGENTS.md). No reescribir historia ya subida (nada de force push, rebase, amend ni squash de commits publicados), y lo que se sube a `master` se sincroniza con Lovable, así que `master` siempre debe compilar.
+- Conectado a **Lovable**: leer [AGENTS.md](AGENTS.md). No reescribir historia ya subida (nada de force push, rebase, amend ni squash de commits publicados). Lo que se sube a `master` se sincroniza con Lovable, así que `master` siempre debe compilar.
 - Respuestas y textos de la UI en español.
-- **Pendientes, dudas y cosas a revisar** (incluida la revisión general del proyecto): [docs/PENDIENTES.md](docs/PENDIENTES.md). Leerlo al empezar y tenerlo al día.
 
 ## Stack
 
-- React 19 + TypeScript (strict) + Vite 8. Es una SPA: `index.html` → `src/main.tsx` → `<Prototype />`.
-- Tailwind CSS v4 (`src/styles.css`), shadcn/ui (Radix) en `src/components/ui/`, `framer-motion`, `lucide-react`.
-- Sin backend ni API: el estado vive en un Context (`src/prototype/store.tsx`) y los datos son fijos (`src/prototype/data.ts`).
-- Alias `@/*` → `src/*` (por `vite-tsconfig-paths`), aunque `src/prototype/` usa imports relativos.
-
-## Estructura
-
-- `src/prototype/`: **aquí está la app**. `Prototype.tsx` (entrada y navegación entre pantallas), `screens/`, `components/` (GoldenChip, LivingSky, ActiveGlass…), `store.tsx`, `data.ts`, `themes.ts`, `types.ts`.
-- `src/components/ui/`, `src/hooks/`, `src/lib/`: piezas de shadcn y utilidades (`cn`).
-- **Restos de la plantilla TanStack Start de Lovable, hoy sin uso**: `src/router.tsx`, `src/routes/`, `src/routeTree.gen.ts`, `src/server.ts`, `src/start.ts` y las dependencias `@tanstack/*`. `vite.config.ts` no carga el plugin de TanStack, así que no entran en la app. No tocarlos sin preguntar (Lovable puede volver a usarlos). El README todavía habla de TanStack Router/Start como si estuviera activo.
+- React 19 + TypeScript (strict) + Vite 8. SPA: `index.html` → `src/main.tsx` → `<Prototype />`.
+- PWA hecha a mano: `public/manifest.webmanifest`, `public/sw.js` y `src/pwa.ts` (sin plugins).
+- Tailwind CSS v4 (`src/styles.css`), `framer-motion`. Los componentes de shadcn en `src/components/ui/` vinieron con la plantilla y no se usan.
+- Estado en un Context (`src/prototype/store.tsx`), guardado en `localStorage` (`storage.ts`); reglas en `logic.ts`.
 
 ## Comandos
 
-El gestor oficial es **bun** (`bun.lock`, `bunfig.toml` y el README). `package-lock.json` no va en git (se sacó a propósito en `24d9306`).
+En esta PC no hay bun: se usa **npm** (el `package-lock.json` queda solo en local). Lovable y el workflow de GitHub usan bun (`bun.lock`).
 
 ```powershell
-bun install
-bun dev          # servidor local (la app vive en /golden-chip/)
-bun run build    # compila a dist/
-bun run preview
-bun run lint
-bun run format   # prettier: ancho 100, comillas dobles, coma final
+npm run dev       # http://localhost:5173/golden-chip/
+npm run build
+npm run preview   # como en el teléfono, con service worker
+npm run lint
+npx tsc --noEmit
+npm run format    # prettier: ancho 100, comillas dobles, coma final
 ```
 
-- No hay tests. Para comprobar un cambio: `bun run build` y `bun run lint` sin errores, y mirarlo en el navegador.
+- No hay tests. Para comprobar un cambio: `npx tsc --noEmit`, `npm run lint` (0 errores) y `npm run build`, y mirarlo en el navegador con tamaño de teléfono.
+- Si se cambian dependencias, `bun.lock` queda desactualizado (aquí no hay bun): avisarlo.
 - `bunfig.toml` no instala versiones con menos de 24 h. Preguntar antes de agregar una excepción ahí.
-- `bun run deploy` compila y publica `dist/` en GitHub Pages (`gh-pages`, base `/golden-chip/`). Es algo público: solo cuando Andres lo pida.
+- Publicar (`npm run deploy` o el workflow) deja la app pública: solo cuando Andres lo pida.
 
 ## Convenciones
 
-- Componentes en PascalCase (`Dashboard.tsx`) con `export function` con nombre; archivos de shadcn y hooks en kebab-case (`use-mobile.tsx`).
-- Textos escritos directo en los componentes, sin i18n.
+- Componentes en PascalCase (`Dashboard.tsx`) con `export function` con nombre.
+- Reglas de la noche en `logic.ts` (sin React); textos fijos en `data.ts`; nada de datos de ejemplo en la app.
+- Si se cambia la forma de lo guardado, mantener compatible `loadSaved()` o cambiar la clave `golden-chip:v1`.
+- Si se cambia `public/sw.js`, subir `CACHE`.
 - Tono del producto (ver README): nunca juzga, sin mensajes negativos ni colores agresivos, más diseño que números.
 - Trabajar en una rama, no directo en `master`.
 - `gh` siempre con `$env:GH_CONFIG_DIR = "$PWD\.gh"` (carpeta `.gh/` ignorada en git).
 
 ## Aprendizajes
 
-- 2026-12-19: La app real es la SPA de `src/prototype/`; el código de TanStack Start que dejó Lovable no se usa. Probar con `bun run build`, porque no hay tests.
+- 2026-12-19: La app real es la SPA de `src/prototype/`; se borró el código de TanStack Start que dejó Lovable y no se usaba.
+- 2026-12-19: El checkout tiene finales de línea CRLF (`core.autocrlf`); por eso `.prettierrc` lleva `"endOfLine": "auto"`. Sin eso, `lint` da miles de errores.
+- 2026-12-19: En el Bash de Claude, los heredocs (`<<EOF`) fallan en esta PC; escribir los scripts y mensajes de commit con la herramienta Write.

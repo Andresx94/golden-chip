@@ -8,13 +8,13 @@ Golden Chip es una aplicación de bienestar social que acompaña a las personas 
 
 ## Stack
 
-- **React 19** + **TypeScript**
-- **TanStack Router** — enrutamiento type-safe
-- **TanStack Start** — framework fullstack con SSR
+- **React 19** + **TypeScript**, como página única (SPA) con **Vite**
+- **PWA**: se instala en el teléfono (Android: app instalada; iPhone: acceso directo a pantalla completa) y funciona sin internet
 - **Tailwind CSS v4**
 - **Framer Motion** — animaciones y transiciones
-- **Vite** — bundler
-- **Bun** — package manager y runtime
+- Sin servidor ni cuentas: todo se guarda en el teléfono (`localStorage`)
+
+Detalle técnico, cómo probar y cómo publicar: [docs/IMPLEMENTACION.md](docs/IMPLEMENTACION.md).
 
 ---
 
@@ -30,7 +30,7 @@ src/
 │   │   ├── MoodPill       # Estado emocional del usuario
 │   │   ├── ChipRow        # Fila de chips gastadas
 │   │   ├── BottomSheet    # Sheet inferior para acciones
-│   │   └── PhoneFrame     # Marco de teléfono para el prototipo
+│   │   └── PhoneFrame     # Pantalla completa en el teléfono; marco de teléfono en la PC
 │   ├── screens/           # Pantallas de la app
 │   │   ├── Onboarding     # Splash, Welcome, ChooseNight
 │   │   ├── Dashboard      # Pantalla principal
@@ -38,15 +38,21 @@ src/
 │   │   ├── WaterFood      # Agua y comida
 │   │   ├── TimelineMoodNudges  # Timeline, Mood, Nudges
 │   │   ├── SummaryHistory # Resumen de noche e historial
-│   │   └── SettingsDesign # Ajustes, apariencia, temas, design system
-│   ├── data.ts            # Bebidas, tamaños, moods, nudges, historial
-│   ├── store.tsx          # Estado global de la app
+│   │   └── SettingsDesign # Ajustes y temas
+│   ├── data.ts            # Bebidas, tamaños, comidas, moods, nudges
+│   ├── logic.ts           # Reglas: fichas activas, cielo según la hora, avisos, puntaje
+│   ├── storage.ts         # Guardado en el teléfono (localStorage)
+│   ├── store.tsx          # Estado global de la app y navegación
 │   ├── themes.ts          # Temas visuales
 │   ├── types.ts           # Tipos TypeScript
-│   └── Prototype.tsx      # Entry point del prototipo
-├── routes/                # Rutas TanStack Router
-├── components/ui/         # Componentes shadcn/ui
+│   └── Prototype.tsx      # Entrada de la app
+├── pwa.ts                 # Service worker y botón "Instalar"
+├── components/ui/         # Componentes shadcn/ui (de la plantilla, sin uso hoy)
 └── lib/                   # Utilidades
+public/
+├── manifest.webmanifest   # Datos para instalar la app
+├── sw.js                  # Service worker (offline y actualizaciones)
+└── icons/                 # Iconos de la app
 ```
 
 ---
@@ -64,24 +70,24 @@ src/
 | `chipAnim` | Ceremonia de la Golden Chip |
 | `water` | Registrar agua |
 | `food` | Registrar comida |
-| `timeline` | Línea de tiempo de la noche |
-| `mood` | Estado de ánimo actual |
+| `timeline` | Línea de tiempo de la noche (se puede quitar un registro) |
+| `mood` | Estado de ánimo y curva real de la noche |
 | `nudges` | Recordatorios suaves |
-| `summary` | Resumen al final de la noche |
-| `history` | Historial de noches anteriores |
-| `settings` | Configuración |
-| `appearance` | Apariencia visual |
+| `summary` | Resumen de la noche; desde aquí se cierra y se guarda |
+| `history` | Noches cerradas (solo en este teléfono) |
+| `settings` | Instalar la app, fichas, tema, cielo, preferencias y borrar datos |
 | `themes` | Selector de temas |
-| `designSystem` | Sistema de diseño interno |
 
 ---
 
 ## Correr el proyecto
 
 ```bash
-bun install
-bun dev
+npm install      # o bun install
+npm run dev      # http://localhost:5173/golden-chip/
 ```
+
+Para probarla como en el teléfono (con service worker): `npm run build` y `npm run preview`.
 
 ---
 

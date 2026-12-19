@@ -1,25 +1,34 @@
 # Pendientes de Golden Chip
 
-Lo que falta hacer, lo que se podría mejorar y lo que hay que decidir. Salió de la primera lectura del proyecto (2026-12-19). Es la base para la **revisión general** que viene: nada de esto está hecho todavía.
+Lo que falta hacer, lo que se podría mejorar y lo que hay que decidir. Cómo está hecha la app: [IMPLEMENTACION.md](IMPLEMENTACION.md).
 
 ## Por decidir (Andres)
 
-- [ ] **`package-lock.json` suelto.** Se sacó de git a propósito (commit `24d9306`), pero sigue en la carpeta y `.gitignore` no lo ignora, así que puede volver a entrar en un commit por error. Parece que se creó al instalar con npm, cuando el gestor del proyecto es bun. Opciones: ignorarlo en `.gitignore`, borrarlo y reinstalar con `bun install`, o dejarlo como está.
-- [ ] **Credenciales para subir a GitHub (token).** En esta PC `git push` usa el administrador de credenciales de Git para Windows, que puede tener guardada la cuenta del trabajo y no la de `Andresx94`. Lo seguro es usar la sesión de `gh` propia del proyecto (`.gh/`, ignorada en git) y no guardar tokens en el repo ni en la configuración global. Falta crear esa sesión y decidir cómo se sube siempre.
-- [ ] **¿Está "libre" (público)?** Revisar si el repo `Andresx94/golden-chip` y su GitHub Pages (`/golden-chip/`) son públicos, y si eso está bien. `bun run deploy` publica en Pages.
-- [ ] **Restos de TanStack Start de Lovable.** `src/router.tsx`, `src/routes/`, `src/routeTree.gen.ts`, `src/server.ts`, `src/start.ts` y las dependencias `@tanstack/*` no se usan (la app es la SPA de `src/prototype/`). Decidir si se borran o se quedan por si Lovable los vuelve a usar.
+- [ ] **Login de `gh` del proyecto y subir las ramas.** Hay que crear la sesión de `gh` propia del proyecto (`.gh/`, ignorada en git) para subir sin usar las credenciales guardadas en Windows, que pueden ser las de la cuenta del trabajo. Nunca guardar tokens en el repo ni en la config global. Ramas locales listas: `docs/claude-md` y `feat/pwa-review`.
+- [ ] **Publicar la app.** Para instalarla en el teléfono tiene que estar en internet con HTTPS. Al 2026-12-19 no estaba publicada (no existe la rama `gh-pages`). Opciones en IMPLEMENTACION.md → "Publicar". Quedaría pública: decidir si está bien, y si el repo es público o privado (Pages en un repo privado necesita plan de pago).
+- [ ] **`package-lock.json` suelto.** Se usa porque en esta PC no hay bun. Opciones: ignorarlo en `.gitignore`, versionarlo y dejar `bun.lock` solo para Lovable, o instalar bun en la PC.
+- [ ] **Lovable.** Se borró el código de TanStack Start (rutas, router, server) porque la app no lo usaba. Si se vuelve a editar desde Lovable, revisar que Lovable no lo recree ni se rompa.
 
-## Revisión general (por hacer)
+## Hecho en la revisión general (2026-12-19, rama `feat/pwa-review`)
 
-- [ ] Revisar `src/prototype/` completo: pantallas, `store.tsx`, `data.ts`, temas, y que el flujo funcione de punta a punta.
-- [ ] Seguridad: no hay `.env`, ni backend, ni claves en el código (búsqueda rápida del 2026-12-19). Repasar `src/lib/lovable-error-reporting.ts` y `src/lib/error-capture.ts` para ver qué envían y a dónde.
-- [ ] Dependencias que sobran: `@tanstack/react-query`, router, start y otras que la SPA no importe.
-- [ ] Probar que `bun install`, `bun dev`, `bun run build` y `bun run lint` funcionan sin errores.
+- [x] Se guarda todo en el teléfono: la noche, la historia, el tema y las preferencias sobreviven a recargar o cerrar la app.
+- [x] El tiempo corre: el reloj se actualiza cada 30 s y al volver a la app. El vaso baja 1 ficha por hora, el cielo sigue la hora real y los avisos responden a lo que pasó.
+- [x] Sin datos de ejemplo: la línea, el historial, el resumen y la curva usan datos reales.
+- [x] Cerrar la noche guarda el resumen en la historia y deja lista la siguiente. Se puede borrar la historia o todos los datos.
+- [x] Navegación: el botón atrás de Android funciona y ya no repite un trago guardado.
+- [x] PWA: manifest, iconos, service worker (sin internet y con actualización automática), botón "Instalar" en Ajustes e instrucciones para iPhone.
+- [x] En el teléfono ocupa toda la pantalla (antes se salía de ancho), respeta la barra de estado y la barra de gestos, y la barra de estado falsa "9:41" solo aparece en el marco de la PC.
+- [x] Ajustes que funcionan: vibración, movimiento reducido, sin avisos y cielo automático o fijo.
+- [x] Comida: las opciones se pueden elegir y se guardan. Textos corregidos ("¿Un vino, entonces?", "Disfruta tu…").
+- [x] Se borraron la plantilla TanStack Start sin uso, la pantalla "Sistema de diseño" y "Apariencia" (sobraban).
+- [x] `lang="es"`, metadatos en español, README al día, formato con prettier y lint sin errores.
 
 ## Mejoras posibles
 
-- [ ] **README desactualizado:** dice que usa TanStack Router/Start con SSR, pero hoy es una SPA de Vite.
-- [ ] **Idioma:** la UI está en español, pero `index.html` tiene `<html lang="en">` y metadatos en inglés.
-- [ ] **Formato:** hay archivos que no siguen el `.prettierrc` (líneas de más de 100). Pasar `bun run format` en un commit aparte.
-- [ ] **Sin tests ni CI:** no hay script `test` ni GitHub Actions. Al menos un CI que corra `build` y `lint`.
-- [ ] `dist/` queda en el disco (está ignorado en git, no es un problema; solo se borra si molesta).
+- [ ] **Probar en un teléfono real** (Android e iPhone) cuando esté publicada: instalar, usar una noche entera, modo avión.
+- [ ] **Dependencias que sobran** en `package.json`: `@tanstack/*`, gran parte de Radix/shadcn, `recharts`, `react-hook-form`, `zod`, etc. No entran en el build, pero hacen lenta la instalación. Quitarlas pide regenerar `bun.lock` con bun.
+- [ ] **Tests** de `logic.ts` (fichas activas, avisos, puntaje) con Vitest, y un CI que corra `tsc`, `lint` y `build`.
+- [ ] **Exportar o respaldar** la historia (por ejemplo a un archivo), ya que solo vive en el teléfono.
+- [ ] **Avisos con notificación** del sistema (por ejemplo, recordar agua) usando el service worker. Pide permiso al usuario.
+- [ ] Revisar textos y colores del resumen con algunos temas (texto oscuro sobre cielo oscuro).
+- [ ] `vite-tsconfig-paths` se puede reemplazar por `resolve.tsconfigPaths: true` de Vite 8.

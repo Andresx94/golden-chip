@@ -1,10 +1,13 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Prototype } from "./prototype/Prototype";
+import { registerServiceWorker } from "./pwa";
 import "./styles.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Prototype />
-  </StrictMode>
+  </StrictMode>,
 );
+
+registerServiceWorker();

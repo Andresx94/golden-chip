@@ -1,16 +1,19 @@
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useStore } from "../store";
 import { LivingSky } from "../components/LivingSky";
 import { ActiveGlass } from "../components/ActiveGlass";
+import { FOODS } from "../data";
 
 export function WaterScreen() {
   const s = useStore();
   const [ripples, setRipples] = useState<number[]>([]);
   const [bubbles, setBubbles] = useState<{ id: number; x: number }[]>([]);
+  const [added, setAdded] = useState(0);
+  const seq = useRef(0);
 
   const tap = () => {
-    const id = Date.now();
+    const id = ++seq.current * 10;
     setRipples((r) => [...r, id]);
     setBubbles((b) => [
       ...b,
@@ -19,20 +22,30 @@ export function WaterScreen() {
       { id: id + 2, x: 30 + Math.random() * 20 },
     ]);
     s.addWater();
+    s.vibrate(15);
+    setAdded((n) => n + 1);
     setTimeout(() => setRipples((r) => r.filter((x) => x !== id)), 1400);
-    setTimeout(() => setBubbles((b) => b.slice(3)), 1600);
+    setTimeout(() => setBubbles((b) => b.filter((x) => x.id < id || x.id > id + 2)), 1600);
   };
 
   return (
     <div className="absolute inset-0 flex flex-col">
       <LivingSky phase={s.skyPhase} />
       <div className="relative z-10 flex flex-1 flex-col px-6 pt-6 pb-10">
-        <button onClick={() => s.back()} className="text-[13px] text-ink-mute">‹ Atrás</button>
+        <button onClick={() => s.back()} className="self-start text-[13px] text-ink-mute">
+          ‹ Atrás
+        </button>
         <div className="mt-4 text-[11px] uppercase tracking-[0.32em] text-ink-mute">Agua</div>
-        <h2 className="mt-1 font-display text-[32px] leading-tight">Un poco de agua nunca sobra.</h2>
+        <h2 className="mt-1 font-display text-[32px] leading-tight">
+          Un poco de agua nunca sobra.
+        </h2>
 
         <div className="relative mt-8 flex flex-1 items-center justify-center">
-          <button onClick={tap} className="relative h-[260px] w-[220px]">
+          <button
+            onClick={tap}
+            className="relative h-[260px] w-[220px]"
+            aria-label="Sumar un vaso de agua"
+          >
             {ripples.map((r) => (
               <motion.div
                 key={r}
@@ -59,14 +72,21 @@ export function WaterScreen() {
           </button>
         </div>
 
-        <div className="mb-6 text-center text-[13px] text-ink-mute">Toca el vaso para sumar agua · {s.waterCount} hoy</div>
+        <div className="mb-6 text-center text-[13px] text-ink-mute">
+          {added > 0
+            ? `Guardado · ${s.waterCount} vaso${s.waterCount === 1 ? "" : "s"} esta noche`
+            : `Toca el vaso para sumar agua · ${s.waterCount} esta noche`}
+        </div>
         <motion.button
-          onClick={() => s.goto("dashboard")}
+          onClick={() => {
+            if (added === 0) s.addWater();
+            s.resetTo("dashboard");
+          }}
           whileTap={{ scale: 0.97 }}
-          className="rounded-full py-4 text-center text-[15px] font-semibold text-graphite"
+          className="rounded-full py-4 text-center text-[15px] font-semibold"
           style={{ background: "linear-gradient(180deg, #b6d9ff, #4DA6FF)", color: "#0B0B10" }}
         >
-          Volver a la noche
+          {added === 0 ? "Sumar un vaso y volver" : "Volver a la noche"}
         </motion.button>
       </div>
     </div>
@@ -75,33 +95,47 @@ export function WaterScreen() {
 
 export function FoodScreen() {
   const s = useStore();
-  const [burst, setBurst] = useState(0);
-  useEffect(() => { setBurst(1); }, []);
-  const flecks = Array.from({ length: 14 }).map((_, i) => ({
-    id: i, x: Math.random() * 300 - 150, y: Math.random() * -260 - 40, r: Math.random() * 360, d: Math.random() * 0.4 + 0.6,
-  }));
+  const [foodId, setFoodId] = useState(FOODS[1].id);
+  const food = FOODS.find((f) => f.id === foodId) ?? FOODS[0];
+  const flecks = useMemo(
+    () =>
+      Array.from({ length: 14 }).map((_, i) => ({
+        id: i,
+        x: Math.random() * 300 - 150,
+        y: Math.random() * -260 - 40,
+        r: Math.random() * 360,
+        d: Math.random() * 0.4 + 0.6,
+      })),
+    [foodId],
+  );
 
   return (
     <div className="absolute inset-0 flex flex-col">
       <LivingSky phase={s.skyPhase} />
       <div className="relative z-10 flex flex-1 flex-col px-6 pt-6 pb-10">
-        <button onClick={() => s.back()} className="text-[13px] text-ink-mute">‹ Atrás</button>
-        <div className="mt-4 text-[11px] uppercase tracking-[0.32em] text-ink-mute">Algo pequeño</div>
-        <h2 className="mt-1 font-display text-[32px] leading-tight">Un taco sonaría legendario ahora.</h2>
+        <button onClick={() => s.back()} className="self-start text-[13px] text-ink-mute">
+          ‹ Atrás
+        </button>
+        <div className="mt-4 text-[11px] uppercase tracking-[0.32em] text-ink-mute">
+          Algo de comer
+        </div>
+        <h2 className="mt-1 font-display text-[32px] leading-tight">
+          Un bocado sonaría legendario ahora.
+        </h2>
 
         <div className="relative mt-8 flex flex-1 items-center justify-center">
           <motion.div
-            key={burst}
+            key={foodId}
             initial={{ scale: 0.6, rotate: -8 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ type: "spring", stiffness: 200, damping: 14 }}
             className="text-[140px]"
           >
-            🌮
+            {food.emoji}
           </motion.div>
           {flecks.map((f) => (
             <motion.div
-              key={f.id}
+              key={`${foodId}-${f.id}`}
               initial={{ x: 0, y: 0, opacity: 0, rotate: 0 }}
               animate={{ x: f.x, y: f.y, opacity: [0, 1, 0], rotate: f.r }}
               transition={{ duration: 1.6 * f.d, ease: "easeOut", delay: 0.1 }}
@@ -111,21 +145,34 @@ export function FoodScreen() {
           ))}
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
-          {[
-            { e: "🍔", l: "Burger" },
-            { e: "🌮", l: "Tacos" },
-            { e: "🍕", l: "Pizza" },
-          ].map((f) => (
-            <button key={f.l} className="glass-panel rounded-2xl py-3 flex flex-col items-center gap-1">
-              <span className="text-[24px]">{f.e}</span>
-              <span className="text-[11px] text-ink-mute">{f.l}</span>
-            </button>
-          ))}
+        <div className="grid grid-cols-4 gap-2">
+          {FOODS.map((f) => {
+            const active = f.id === foodId;
+            return (
+              <button
+                key={f.id}
+                onClick={() => setFoodId(f.id)}
+                className="rounded-2xl py-3 flex flex-col items-center gap-1"
+                style={{
+                  background: active
+                    ? "linear-gradient(180deg, var(--accent-bg-strong), var(--accent-bg-soft))"
+                    : "rgba(255,255,255,0.04)",
+                  border: `1px solid ${active ? "var(--accent-border)" : "rgba(255,255,255,0.06)"}`,
+                }}
+              >
+                <span className="text-[24px]">{f.emoji}</span>
+                <span className="text-[11px] text-ink-mute">{f.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         <motion.button
-          onClick={() => { s.addFood(); s.goto("dashboard"); }}
+          onClick={() => {
+            s.addFood(food.label, food.emoji);
+            s.vibrate(15);
+            s.resetTo("dashboard");
+          }}
           whileTap={{ scale: 0.97 }}
           className="btn-primary mt-5 rounded-full py-4 text-center text-[15px] font-semibold"
         >
