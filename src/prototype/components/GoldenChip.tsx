@@ -22,9 +22,7 @@ export function GoldenChip({ size = 44, spent = false, idle = true, label }: Pro
         className="absolute inset-0 rounded-full"
         style={{
           background: spent ? c.spentConic : c.activeConic,
-          boxShadow: spent
-            ? "inset 0 1px 0 rgba(255,255,255,0.06)"
-            : c.glow,
+          boxShadow: spent ? "inset 0 1px 0 rgba(255,255,255,0.06)" : c.glow,
         }}
       />
       <div

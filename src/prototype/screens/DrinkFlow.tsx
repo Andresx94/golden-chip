@@ -4,6 +4,7 @@ import { useStore, chipsForDrink } from "../store";
 import { LivingSky } from "../components/LivingSky";
 import { BottomSheet } from "../components/BottomSheet";
 import { DRINKS, SIZES } from "../data";
+import { glassLevelFor } from "../logic";
 import { GoldenChip } from "../components/GoldenChip";
 import { ActiveGlass } from "../components/ActiveGlass";
 
@@ -11,7 +12,9 @@ export function AddDrinkSheet() {
   const s = useStore();
   return (
     <BottomSheet open onClose={() => s.back()} title="¿Qué vamos a tomar?">
-      <div className="px-6 pt-1 pb-2 text-[13px] text-ink-mute">Elige un trago. Mantén presionado para detalles.</div>
+      <div className="px-6 pt-1 pb-2 text-[13px] text-ink-mute">
+        Elige un trago y luego el tamaño.
+      </div>
       <div className="grid grid-cols-3 gap-3 px-5 pt-3">
         {DRINKS.map((d, i) => (
           <motion.button
@@ -32,7 +35,9 @@ export function AddDrinkSheet() {
           >
             <span className="text-[28px]">{d.emoji}</span>
             <span className="text-[13px] font-medium">{d.label}</span>
-            <span className="text-[11px] text-ink-mute">{d.chips} ficha{d.chips > 1 ? "s" : ""}</span>
+            <span className="text-[11px] text-ink-mute">
+              {d.chips} ficha{d.chips > 1 ? "s" : ""}
+            </span>
           </motion.button>
         ))}
       </div>
@@ -52,9 +57,15 @@ export function DrinkDetailsScreen() {
     <div className="absolute inset-0 flex flex-col">
       <LivingSky phase={s.skyPhase} />
       <div className="relative z-10 flex flex-1 flex-col px-6 pt-6 pb-8">
-        <button onClick={() => s.back()} className="text-[13px] text-ink-mute">‹ Atrás</button>
-        <div className="mt-6 text-[11px] uppercase tracking-[0.32em] text-ink-mute">A tu medida</div>
-        <h2 className="mt-1 font-display text-[34px] leading-tight">¿Una {drink.label.toLowerCase()}, entonces?</h2>
+        <button onClick={() => s.back()} className="text-[13px] text-ink-mute">
+          ‹ Atrás
+        </button>
+        <div className="mt-6 text-[11px] uppercase tracking-[0.32em] text-ink-mute">
+          A tu medida
+        </div>
+        <h2 className="mt-1 font-display text-[34px] leading-tight">
+          ¿{drink.article === "una" ? "Una" : "Un"} {drink.label.toLowerCase()}, entonces?
+        </h2>
 
         <div className="mt-8 flex flex-1 items-center justify-center">
           <motion.div
@@ -91,7 +102,10 @@ export function DrinkDetailsScreen() {
           })}
         </div>
 
-        <div className="mt-6 flex items-center justify-between rounded-2xl px-4 py-3" style={{ background: "rgba(255,255,255,0.04)" }}>
+        <div
+          className="mt-6 flex items-center justify-between rounded-2xl px-4 py-3"
+          style={{ background: "rgba(255,255,255,0.04)" }}
+        >
           <div className="text-[13px] text-ink-dim">Cuesta</div>
           <div className="flex items-center gap-2">
             {Array.from({ length: chips }).map((_, i) => (
@@ -122,25 +136,23 @@ export function ChipCeremonyScreen() {
   const drink = DRINKS.find((d) => d.kind === pending?.kind) ?? DRINKS[0];
   const chips = pending?.chips ?? 1;
 
+  const { addDrink, setPending, resetTo, vibrate } = s;
+
+  // Guarda el trago al terminar la animación. Si no hay nada pendiente
+  // (por ejemplo, se volvió con el botón atrás), solo regresa a la noche.
   useEffect(() => {
-    const totalDuration = 1600;
+    if (!pending) {
+      resetTo("dashboard");
+      return;
+    }
+    vibrate([20, 60, 30]);
     const t = setTimeout(() => {
-      s.logDrink({
-        id: `d${Date.now()}`,
-        kind: "drink",
-        label: `${drink.label} · ${SIZES.find((sz) => sz.id === pending?.sizeId)?.label ?? "Regular"}`,
-        detail: "Ficha lanzada. Ritmo capturado.",
-        emoji: drink.emoji,
-        time: nowLabel(),
-        chipsUsed: chips,
-      });
-      s.addGlassFill(0.18 * chips);
-      s.setPending(null);
-      s.goto("dashboard");
-    }, totalDuration);
+      addDrink(pending);
+      setPending(null);
+      resetTo("dashboard");
+    }, 1600);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [pending, addDrink, setPending, resetTo, vibrate]);
 
   return (
     <div className="absolute inset-0 flex flex-col">
@@ -156,7 +168,7 @@ export function ChipCeremonyScreen() {
 
         <div className="relative h-[280px] w-[220px]">
           <div className="absolute bottom-0 left-1/2 -translate-x-1/2">
-            <ActiveGlass level={Math.min(1, s.glassLevel + 0.18 * chips)} width={160} height={200} />
+            <ActiveGlass level={glassLevelFor(s.activeChips + chips)} width={160} height={200} />
           </div>
 
           {Array.from({ length: chips }).map((_, i) => (
@@ -183,14 +195,9 @@ export function ChipCeremonyScreen() {
           transition={{ delay: 0.6, duration: 0.5 }}
           className="font-display text-[26px]"
         >
-          Disfruta la {drink.label.toLowerCase()}.
+          Disfruta tu {drink.label.toLowerCase()}.
         </motion.div>
       </div>
     </div>
   );
-}
-
-function nowLabel() {
-  const d = new Date();
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }

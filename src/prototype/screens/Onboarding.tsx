@@ -1,16 +1,16 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
 import { useStore } from "../store";
+import { BUDGET_LABELS, BUDGET_OPTIONS } from "../data";
 import { LivingSky } from "../components/LivingSky";
 import { GoldenChip } from "../components/GoldenChip";
 
 export function SplashScreen() {
-  const { goto, setSkyPhase } = useStore();
+  const { resetTo } = useStore();
   useEffect(() => {
-    setSkyPhase("goldenHour");
-    const t = setTimeout(() => goto("welcome"), 2800);
+    const t = setTimeout(() => resetTo("welcome"), 2800);
     return () => clearTimeout(t);
-  }, [goto, setSkyPhase]);
+  }, [resetTo]);
 
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -44,17 +44,19 @@ export function SplashScreen() {
 }
 
 export function WelcomeScreen() {
-  const { goto, setSkyPhase } = useStore();
-  useEffect(() => { setSkyPhase("sunset"); }, [setSkyPhase]);
-  const lines = [
-    "No contamos tragos.",
-    "Cuidamos el ritmo.",
-  ];
+  const { resetTo, setOnboarded } = useStore();
+  const start = () => {
+    setOnboarded();
+    resetTo("choose");
+  };
+  const lines = ["No contamos tragos.", "Cuidamos el ritmo."];
   return (
     <div className="absolute inset-0 flex flex-col">
       <LivingSky phase="sunset" />
       <div className="relative z-10 flex flex-1 flex-col justify-end px-8 pb-14">
-        <div className="mb-3 text-[12px] uppercase tracking-[0.32em] text-ink-mute">Una promesa serena</div>
+        <div className="mb-3 text-[12px] uppercase tracking-[0.32em] text-ink-mute">
+          Una promesa serena
+        </div>
         <h1 className="font-display text-[44px] leading-[1.05] text-ink">
           {lines.map((l, i) => (
             <motion.span
@@ -80,35 +82,41 @@ export function WelcomeScreen() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.5, duration: 0.6 }}
-          onClick={() => goto("choose")}
+          onClick={start}
           className="btn-primary mt-10 rounded-full py-4 text-center text-[15px] font-semibold"
           whileTap={{ scale: 0.97 }}
         >
           Comenzar la noche
         </motion.button>
-        <button onClick={() => goto("dashboard")} className="mt-3 py-2 text-center text-[13px] text-ink-mute">
-          Omitir intro
-        </button>
       </div>
     </div>
   );
 }
 
 export function ChooseNightScreen() {
-  const { goto, chipBudget, setBudget, setSkyPhase } = useStore();
-  useEffect(() => { setSkyPhase("blueHour"); }, [setSkyPhase]);
-  const options = [4, 6, 8, 10];
-  const labels: Record<number, string> = { 4: "Noche tranquila", 6: "Justo en tono", 8: "Noche generosa", 10: "Gran celebración" };
+  const { resetTo, back, chipBudget, setBudget, startNight, night } = useStore();
+  const options = BUDGET_OPTIONS;
+  const labels = BUDGET_LABELS;
+  const confirm = () => {
+    startNight();
+    resetTo("dashboard");
+  };
   return (
     <div className="absolute inset-0 flex flex-col">
       <LivingSky phase="blueHour" />
-      <div className="relative z-10 flex flex-1 flex-col px-7 pt-24 pb-10">
+      <div className="relative z-10 flex flex-1 flex-col px-7 pt-10 pb-10">
+        <div className="h-14">
+          {night && (
+            <button onClick={back} className="text-[13px] text-ink-mute">
+              ‹ Atrás
+            </button>
+          )}
+        </div>
         <div className="text-[12px] uppercase tracking-[0.32em] text-ink-mute">Elige tu noche</div>
-        <h2 className="mt-2 font-display text-[36px] leading-tight">
-          Define la intención.
-        </h2>
+        <h2 className="mt-2 font-display text-[36px] leading-tight">Define la intención.</h2>
         <p className="mt-3 max-w-[290px] text-[14px] leading-relaxed text-ink-dim">
-          ¿Cuántas fichas doradas se sienten como una buena noche? Puedes cambiarlo cuando quieras — las fichas son tuyas.
+          ¿Cuántas fichas doradas se sienten como una buena noche? Puedes cambiarlo cuando quieras —
+          las fichas son tuyas.
         </p>
 
         <div className="mt-8 grid grid-cols-2 gap-3">
@@ -147,11 +155,11 @@ export function ChooseNightScreen() {
         <div className="flex-1" />
 
         <motion.button
-          onClick={() => goto("dashboard")}
+          onClick={confirm}
           whileTap={{ scale: 0.97 }}
           className="btn-primary rounded-full py-4 text-center text-[15px] font-semibold"
         >
-          Confirmar la noche
+          {night ? "Guardar y volver" : "Empezar la noche"}
         </motion.button>
       </div>
     </div>

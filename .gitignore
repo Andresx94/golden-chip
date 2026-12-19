@@ -23,3 +23,6 @@ Thumbs.db
 
 # Lovable
 .lovable/
+
+# gh (sesión propia del proyecto)
+.gh/

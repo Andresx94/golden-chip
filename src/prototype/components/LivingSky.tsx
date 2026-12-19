@@ -9,17 +9,27 @@ export function LivingSky({ phase }: { phase: SkyPhase }) {
   const density = theme.ambient.density;
   const speed = theme.ambient.speed;
 
-  const particles = useMemo(() => Array.from({ length: density }).map((_, i) => ({
-    id: i,
-    x: Math.random() * 100,
-    y: Math.random() * 75,
-    r: Math.random() * 1.2 + 0.3,
-    d: (Math.random() * 4 + 2) / speed,
-    delay: Math.random() * 6,
-    hue: Math.random(),
-  })), [density, speed, theme.id]);
+  const particles = useMemo(
+    () =>
+      Array.from({ length: density }).map((_, i) => ({
+        id: i,
+        x: Math.random() * 100,
+        y: Math.random() * 75,
+        r: Math.random() * 1.2 + 0.3,
+        d: (Math.random() * 4 + 2) / speed,
+        delay: Math.random() * 6,
+        hue: Math.random(),
+      })),
+    [density, speed, theme.id],
+  );
 
-  const showParticles = phase === "night" || phase === "lateNight" || phase === "moonlight" || phase === "blueHour" || theme.id === "neonNight" || theme.id === "lounge";
+  const showParticles =
+    phase === "night" ||
+    phase === "lateNight" ||
+    phase === "moonlight" ||
+    phase === "blueHour" ||
+    theme.id === "neonNight" ||
+    theme.id === "lounge";
 
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -46,7 +56,10 @@ export function LivingSky({ phase }: { phase: SkyPhase }) {
       {theme.id === "neonNight" && (
         <motion.div
           className="absolute inset-x-0 bottom-1/3 h-40 blur-2xl"
-          style={{ background: "radial-gradient(ellipse at 50% 100%, rgba(124,92,255,0.55), transparent 70%)" }}
+          style={{
+            background:
+              "radial-gradient(ellipse at 50% 100%, rgba(124,92,255,0.55), transparent 70%)",
+          }}
           animate={{ opacity: [0.55, 0.85, 0.55] }}
           transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
         />
@@ -63,15 +76,19 @@ export function LivingSky({ phase }: { phase: SkyPhase }) {
       )}
 
       {/* moon */}
-      {theme.moon.show && (phase === "night" || phase === "lateNight" || phase === "moonlight" || (theme.id === "moonlight" && phase !== "goldenHour")) && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 0.95, y: 0 }}
-          transition={{ duration: 2 }}
-          className="absolute top-16 right-10 h-16 w-16 rounded-full"
-          style={{ background: theme.moon.fill, boxShadow: theme.moon.glow }}
-        />
-      )}
+      {theme.moon.show &&
+        (phase === "night" ||
+          phase === "lateNight" ||
+          phase === "moonlight" ||
+          (theme.id === "moonlight" && phase !== "goldenHour")) && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 0.95, y: 0 }}
+            transition={{ duration: 2 }}
+            className="absolute top-16 right-10 h-16 w-16 rounded-full"
+            style={{ background: theme.moon.fill, boxShadow: theme.moon.glow }}
+          />
+        )}
 
       {/* light fog for moonlight theme */}
       {theme.id === "moonlight" && (
@@ -87,17 +104,47 @@ export function LivingSky({ phase }: { phase: SkyPhase }) {
       {theme.city?.show && (
         <div className="absolute inset-x-0 bottom-24 h-16 opacity-70">
           <svg viewBox="0 0 400 60" preserveAspectRatio="none" className="h-full w-full">
-            <path d="M0 60 L0 40 L20 40 L20 25 L35 25 L35 42 L55 42 L55 18 L70 18 L70 34 L90 34 L90 22 L110 22 L110 44 L130 44 L130 30 L150 30 L150 12 L170 12 L170 38 L195 38 L195 24 L215 24 L215 46 L240 46 L240 20 L260 20 L260 34 L285 34 L285 42 L310 42 L310 26 L335 26 L335 40 L360 40 L360 32 L385 32 L385 44 L400 44 L400 60 Z" fill="rgba(0,0,0,0.85)" />
+            <path
+              d="M0 60 L0 40 L20 40 L20 25 L35 25 L35 42 L55 42 L55 18 L70 18 L70 34 L90 34 L90 22 L110 22 L110 44 L130 44 L130 30 L150 30 L150 12 L170 12 L170 38 L195 38 L195 24 L215 24 L215 46 L240 46 L240 20 L260 20 L260 34 L285 34 L285 42 L310 42 L310 26 L335 26 L335 40 L360 40 L360 32 L385 32 L385 44 L400 44 L400 60 Z"
+              fill="rgba(0,0,0,0.85)"
+            />
             {/* windows */}
-            {theme.id === "neonNight" && Array.from({ length: 30 }).map((_, i) => (
-              <rect key={i} x={10 + i * 13} y={30 + (i % 5) * 4} width="1.5" height="2" fill={theme.city!.color} opacity={0.6 + (i % 3) * 0.15} />
-            ))}
-            {theme.id === "lounge" && Array.from({ length: 20 }).map((_, i) => (
-              <rect key={i} x={15 + i * 19} y={32 + (i % 4) * 3} width="2" height="2.5" fill={theme.city!.color} opacity={0.55} />
-            ))}
-            {theme.id === "goldenHour" && Array.from({ length: 22 }).map((_, i) => (
-              <rect key={i} x={12 + i * 17} y={30 + (i % 4) * 4} width="1.5" height="2" fill={theme.city!.color} opacity={0.6} />
-            ))}
+            {theme.id === "neonNight" &&
+              Array.from({ length: 30 }).map((_, i) => (
+                <rect
+                  key={i}
+                  x={10 + i * 13}
+                  y={30 + (i % 5) * 4}
+                  width="1.5"
+                  height="2"
+                  fill={theme.city!.color}
+                  opacity={0.6 + (i % 3) * 0.15}
+                />
+              ))}
+            {theme.id === "lounge" &&
+              Array.from({ length: 20 }).map((_, i) => (
+                <rect
+                  key={i}
+                  x={15 + i * 19}
+                  y={32 + (i % 4) * 3}
+                  width="2"
+                  height="2.5"
+                  fill={theme.city!.color}
+                  opacity={0.55}
+                />
+              ))}
+            {theme.id === "goldenHour" &&
+              Array.from({ length: 22 }).map((_, i) => (
+                <rect
+                  key={i}
+                  x={12 + i * 17}
+                  y={30 + (i % 4) * 4}
+                  width="1.5"
+                  height="2"
+                  fill={theme.city!.color}
+                  opacity={0.6}
+                />
+              ))}
           </svg>
         </div>
       )}
@@ -110,7 +157,9 @@ export function LivingSky({ phase }: { phase: SkyPhase }) {
             const isEmber = theme.ambient.kind === "embers";
             const isWarm = theme.ambient.kind === "warmSpecks";
             const color = isNeon
-              ? (s.hue > 0.5 ? "#22D3EE" : "#B5A3FF")
+              ? s.hue > 0.5
+                ? "#22D3EE"
+                : "#B5A3FF"
               : isEmber
                 ? "#f6b352"
                 : isWarm
@@ -156,7 +205,13 @@ export function LivingSky({ phase }: { phase: SkyPhase }) {
           }}
           initial={{ x: -80, y: -20, opacity: 0, rotate: 18 }}
           animate={{ x: [-80, 320], y: [-20, 80], opacity: [0, 1, 0] }}
-          transition={{ duration: 1.6, delay: 6, repeat: Infinity, repeatDelay: 22, ease: "easeOut" }}
+          transition={{
+            duration: 1.6,
+            delay: 6,
+            repeat: Infinity,
+            repeatDelay: 22,
+            ease: "easeOut",
+          }}
         />
       )}
 
