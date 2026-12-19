@@ -1,6 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useStore } from "../store";
-import { LivingSky } from "../components/LivingSky";
 import { MoodPill } from "../components/MoodPill";
 import { moodFor, NUDGES } from "../data";
 import { nightCurve, timeLabel } from "../logic";
@@ -10,7 +9,6 @@ export function TimelineScreen() {
   const s = useStore();
   return (
     <div className="absolute inset-0 flex flex-col">
-      <LivingSky phase={s.skyPhase} />
       <div className="relative z-10 flex flex-1 flex-col px-6 pt-6 pb-24">
         <div className="text-[11px] uppercase tracking-[0.32em] text-ink-mute">Esta noche</div>
         <h2 className="font-display text-[32px] leading-tight">El ritmo hasta ahora.</h2>
@@ -88,7 +86,6 @@ export function MoodScreen() {
   const curve = nightCurve(s.night, s.now);
   return (
     <div className="absolute inset-0 flex flex-col">
-      <LivingSky phase={s.skyPhase} />
       <div className="relative z-10 flex flex-1 flex-col px-6 pt-6 pb-10">
         <button onClick={() => s.back()} className="text-[13px] text-ink-mute">
           ‹ Atrás
@@ -160,7 +157,6 @@ export function NudgesScreen() {
   const s = useStore();
   return (
     <div className="absolute inset-0 flex flex-col">
-      <LivingSky phase={s.skyPhase} />
       <div className="relative z-10 flex flex-1 flex-col px-6 pt-6 pb-10">
         <button onClick={() => s.back()} className="text-[13px] text-ink-mute">
           ‹ Atrás

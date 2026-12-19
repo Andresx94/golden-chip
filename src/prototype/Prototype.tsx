@@ -1,6 +1,7 @@
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { StoreProvider, useStore } from "./store";
 import { PhoneFrame, StatusBar } from "./components/PhoneFrame";
+import { LivingSky } from "./components/LivingSky";
 import { SplashScreen, WelcomeScreen, ChooseNightScreen } from "./screens/Onboarding";
 import { Dashboard } from "./screens/Dashboard";
 import { AddDrinkSheet, DrinkDetailsScreen, ChipCeremonyScreen } from "./screens/DrinkFlow";
@@ -8,7 +9,7 @@ import { WaterScreen, FoodScreen } from "./screens/WaterFood";
 import { TimelineScreen, MoodScreen, NudgesScreen } from "./screens/TimelineMoodNudges";
 import { SummaryScreen, HistoryScreen } from "./screens/SummaryHistory";
 import { SettingsScreen, ThemesScreen } from "./screens/SettingsDesign";
-import type { ScreenId } from "./types";
+import type { ScreenId, SkyPhase } from "./types";
 
 export function Prototype() {
   return (
@@ -29,11 +30,28 @@ function Motion({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** El cielo de cada pantalla: la bienvenida y el resumen tienen el suyo; el resto sigue la hora. */
+function skyFor(screen: ScreenId, current: SkyPhase): SkyPhase {
+  switch (screen) {
+    case "splash":
+    case "summary":
+      return "goldenHour";
+    case "welcome":
+      return "sunset";
+    case "choose":
+      return "blueHour";
+    default:
+      return current;
+  }
+}
+
 function Screens() {
-  const { screen } = useStore();
+  const { screen, skyPhase } = useStore();
 
   return (
     <>
+      {/* Un solo cielo para toda la app: no se vuelve a crear al cambiar de pantalla. */}
+      <LivingSky phase={skyFor(screen, skyPhase)} />
       <StatusBar dark={screen === "summary"} />
       {/* En el teléfono, deja libre la barra de estado y la barra de gestos. */}
       <div
@@ -43,13 +61,13 @@ function Screens() {
           bottom: "env(safe-area-inset-bottom, 0px)",
         }}
       >
-        <AnimatePresence mode="wait">
+        {/* Sin "wait": la pantalla nueva entra mientras la anterior se va. */}
+        <AnimatePresence initial={false}>
           <motion.div
             key={screen === "addDrink" ? "dashboard" : screen}
-            initial={{ opacity: 0, scale: 0.995 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.005 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { duration: 0.18, ease: "easeOut" } }}
+            exit={{ opacity: 0, transition: { duration: 0.1, ease: "linear" } }}
             className="absolute inset-0"
           >
             {renderScreen(screen)}

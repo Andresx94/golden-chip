@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
 import { useStore } from "../store";
-import { LivingSky } from "../components/LivingSky";
 import { GoldenChip } from "../components/GoldenChip";
 import { ActiveGlass } from "../components/ActiveGlass";
 import { MoodPill } from "../components/MoodPill";
@@ -22,7 +21,6 @@ export function SettingsScreen() {
 
   return (
     <div className="absolute inset-0 flex flex-col">
-      <LivingSky phase={s.skyPhase} />
       <div className="relative z-10 flex flex-1 flex-col px-6 pt-6 pb-24 overflow-auto no-scrollbar">
         <div className="text-[11px] uppercase tracking-[0.32em] text-ink-mute">Preferencias</div>
         <h2 className="mt-1 font-display text-[32px] leading-tight">Controles serenos.</h2>
@@ -110,7 +108,6 @@ export function ThemesScreen() {
   const s = useStore();
   return (
     <div className="absolute inset-0 flex flex-col">
-      <LivingSky phase={s.skyPhase} />
       <div className="relative z-10 flex flex-1 flex-col px-6 pt-6 pb-24 overflow-auto no-scrollbar">
         <button onClick={() => s.back()} className="text-[13px] text-ink-mute">
           ‹ Atrás

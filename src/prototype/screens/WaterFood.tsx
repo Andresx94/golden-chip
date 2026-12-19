@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import { useMemo, useRef, useState } from "react";
 import { useStore } from "../store";
-import { LivingSky } from "../components/LivingSky";
 import { ActiveGlass } from "../components/ActiveGlass";
 import { FOODS } from "../data";
 
@@ -30,7 +29,6 @@ export function WaterScreen() {
 
   return (
     <div className="absolute inset-0 flex flex-col">
-      <LivingSky phase={s.skyPhase} />
       <div className="relative z-10 flex flex-1 flex-col px-6 pt-6 pb-10">
         <button onClick={() => s.back()} className="self-start text-[13px] text-ink-mute">
           ‹ Atrás
@@ -111,7 +109,6 @@ export function FoodScreen() {
 
   return (
     <div className="absolute inset-0 flex flex-col">
-      <LivingSky phase={s.skyPhase} />
       <div className="relative z-10 flex flex-1 flex-col px-6 pt-6 pb-10">
         <button onClick={() => s.back()} className="self-start text-[13px] text-ink-mute">
           ‹ Atrás

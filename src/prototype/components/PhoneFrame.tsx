@@ -8,7 +8,7 @@ import { timeLabel } from "../logic";
  * En una pantalla grande (sm+) se dibuja dentro de un marco de teléfono.
  */
 export function PhoneFrame({ children }: { children: ReactNode }) {
-  const { themeId } = useStore();
+  const { themeId, prefs } = useStore();
   return (
     <div
       data-theme={themeId}
@@ -21,17 +21,17 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
       <motion.div
         initial={{ opacity: 0, y: 20, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         className="relative"
       >
         <div className="hidden sm:block absolute -inset-3 rounded-[64px] bg-gradient-to-b from-[#2b2b34] to-[#0a0a10] shadow-[0_60px_120px_-30px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,255,255,0.04)_inset]" />
         <div className="hidden sm:block absolute -inset-[6px] rounded-[60px] bg-black" />
         <div
           data-theme={themeId}
-          className="relative overflow-hidden text-ink prototype-root transition-colors duration-700
+          className={`relative overflow-hidden text-ink prototype-root transition-colors duration-700 ${prefs.reduceMotion ? "reduce-motion" : ""}
             w-[100vw] h-[100dvh] rounded-none
             sm:w-[390px] sm:h-[844px] sm:rounded-[54px]
-            sm:shadow-[inset_0_0_0_2px_rgba(255,255,255,0.06)]"
+            sm:shadow-[inset_0_0_0_2px_rgba(255,255,255,0.06)]`}
           style={{ background: "var(--graphite)" }}
         >
           <div className="hidden sm:flex absolute top-2 left-1/2 -translate-x-1/2 z-50 h-[34px] w-[126px] rounded-full bg-black items-center justify-center">

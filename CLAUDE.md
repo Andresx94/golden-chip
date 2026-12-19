@@ -13,7 +13,8 @@ App móvil de bienestar social que acompaña la noche ("Disfruta la noche. Mant�
 
 - React 19 + TypeScript (strict) + Vite 8. SPA: `index.html` → `src/main.tsx` → `<Prototype />`.
 - PWA hecha a mano: `public/manifest.webmanifest`, `public/sw.js` y `src/pwa.ts` (sin plugins).
-- Tailwind CSS v4 (`src/styles.css`), `framer-motion`. Los componentes de shadcn en `src/components/ui/` vinieron con la plantilla y no se usan.
+- Tailwind CSS v4 (`src/styles.css`), `framer-motion`. Las únicas dependencias de la app son `react`, `react-dom` y `framer-motion` (se quitaron shadcn, Radix, TanStack y demás de la plantilla).
+- Rendimiento en el teléfono: un solo `LivingSky` en `Prototype.tsx` (no en cada pantalla), cambios de pantalla sin `mode="wait"`, y lo que se repite sin fin (partículas, fichas, vaso) con animaciones CSS de opacidad/transform, no con framer-motion. Sin `backdrop-filter` ni `blur` grandes.
 - Estado en un Context (`src/prototype/store.tsx`), guardado en `localStorage` (`storage.ts`); reglas en `logic.ts`.
 
 ## Comandos

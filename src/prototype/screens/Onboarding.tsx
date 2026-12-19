@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
 import { useStore } from "../store";
 import { BUDGET_LABELS, BUDGET_OPTIONS } from "../data";
-import { LivingSky } from "../components/LivingSky";
 import { GoldenChip } from "../components/GoldenChip";
 
 export function SplashScreen() {
@@ -14,7 +13,6 @@ export function SplashScreen() {
 
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center">
-      <LivingSky phase="goldenHour" />
       <motion.div
         initial={{ scale: 0.6, rotate: -140, opacity: 0 }}
         animate={{ scale: 1, rotate: 0, opacity: 1 }}
@@ -52,7 +50,6 @@ export function WelcomeScreen() {
   const lines = ["No contamos tragos.", "Cuidamos el ritmo."];
   return (
     <div className="absolute inset-0 flex flex-col">
-      <LivingSky phase="sunset" />
       <div className="relative z-10 flex flex-1 flex-col justify-end px-8 pb-14">
         <div className="mb-3 text-[12px] uppercase tracking-[0.32em] text-ink-mute">
           Una promesa serena
@@ -103,7 +100,6 @@ export function ChooseNightScreen() {
   };
   return (
     <div className="absolute inset-0 flex flex-col">
-      <LivingSky phase="blueHour" />
       <div className="relative z-10 flex flex-1 flex-col px-7 pt-10 pb-10">
         <div className="h-14">
           {night && (

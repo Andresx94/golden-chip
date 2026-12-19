@@ -1,7 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect } from "react";
 import { useStore } from "../store";
-import { LivingSky } from "../components/LivingSky";
 import { GoldenChip } from "../components/GoldenChip";
 import { ActiveGlass } from "../components/ActiveGlass";
 import { MoodPill } from "../components/MoodPill";
@@ -22,7 +21,6 @@ export function Dashboard() {
 
   return (
     <div className="absolute inset-0 flex flex-col">
-      <LivingSky phase={s.skyPhase} />
       <div className="relative z-10 flex flex-1 flex-col overflow-y-auto no-scrollbar px-6 pt-6 pb-24">
         <div className="flex items-center justify-between">
           <div>
@@ -58,15 +56,9 @@ export function Dashboard() {
           </button>
           <div className="flex items-center">
             {Array.from({ length: s.chipBudget }).map((_, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: -8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.04, type: "spring", stiffness: 220, damping: 22 }}
-                style={{ marginLeft: i === 0 ? 0 : -12 }}
-              >
+              <div key={i} style={{ marginLeft: i === 0 ? 0 : -12 }}>
                 <GoldenChip size={28} spent={i < s.chipsSpent} />
-              </motion.div>
+              </div>
             ))}
           </div>
         </div>
@@ -90,12 +82,9 @@ export function Dashboard() {
                 {s.chipsSpent} ficha{s.chipsSpent === 1 ? "" : "s"}
               </div>
             </div>
-            <motion.div
-              animate={{ y: [0, -3, 0] }}
-              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-            >
+            <div className="glass-bob">
               <ActiveGlass level={s.glassLevel} width={90} height={120} />
-            </motion.div>
+            </div>
           </div>
         </motion.button>
 
