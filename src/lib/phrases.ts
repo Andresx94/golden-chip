@@ -70,7 +70,7 @@ const LEVELS: Level[] = [
       "Chispeado nomás",
       "Alegre y con ritmo",
       "Ya te ríes de los chistes malos",
-      "Se te soltó la cadera",
+      "Se te soltó la cadena",
       "Hoy sí bailas, dice",
       "Ya abrazas al que recién conociste",
       "Hablando más fuerte que el parlante",
@@ -85,7 +85,7 @@ const LEVELS: Level[] = [
     down: [
       "Va bajando la espumita",
       "Ya no todos son tus hermanos",
-      "La cadera volvió a su sitio",
+      "La cadena volvió a su sitio",
       "Recuperando el volumen normal",
       "Ya te da vergüenza la cueca",
       "Todavía brillas, pero menos",
