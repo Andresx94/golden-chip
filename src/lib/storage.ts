@@ -13,6 +13,8 @@ export type Saved = {
   burn: BurnId;
   waterEvery: number;
   vibrate: boolean;
+  /** Ya deslizó una tarjeta alguna vez: no hace falta seguir mostrando que se puede. */
+  swiped: boolean;
   plan: number;
   night: Night | null;
   history: SavedNight[];
@@ -24,6 +26,7 @@ export const DEFAULTS: Saved = {
   burn: "clock",
   waterEvery: 2,
   vibrate: true,
+  swiped: false,
   plan: 5,
   night: null,
   history: [],
@@ -78,6 +81,7 @@ function read(v: Obj): Saved {
     burn: BURNS.find((b) => b.id === v.burn)?.id ?? DEFAULTS.burn,
     waterEvery: int(v.waterEvery, DEFAULTS.waterEvery, 1, 4),
     vibrate: v.vibrate !== false,
+    swiped: v.swiped === true,
     plan: int(v.plan, DEFAULTS.plan, 1, MAX_PLAN),
     night: readNight(v.night),
     history: readHistory(v.history),

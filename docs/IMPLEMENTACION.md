@@ -25,6 +25,7 @@ Una página web (SPA de React + Vite) que se **instala como app** en el teléfon
 | `src/components/Meter.tsx` | Los 5 diseños del medidor. |
 | `src/components/Burn.tsx` | El temporizador: reloj, arena o curva. Tiene su propio reloj de 1 s. |
 | `src/components/Swipe.tsx` | Tarjeta que se desliza (dedo, mouse o flechas) para elegir de una lista. |
+| `src/components/ShareSheet.tsx` | Menú de compartir: WhatsApp, Facebook, copiar y el del teléfono. |
 | `src/screens/` | Inicio, noche, cierre, historial y ajustes. |
 | `src/pwa.ts` | Service worker (solo en la versión compilada), recarga con versión nueva y botón "Instalar". |
 | `public/manifest.webmanifest`, `public/icons/` | Nombre, colores e iconos para instalarla. |
@@ -46,7 +47,7 @@ Las únicas dependencias de la app son `react` y `react-dom`. El 2026-12-24 se r
 
 ## Datos guardados
 
-Clave `golden-chip:v2`: `design`, `palette`, `burn`, `waterEvery`, `vibrate`, `plan`, `night` y `history` (máximo 100 noches, con su detalle). Los registros son `{k, t}`: `d` trago, `w` agua, `s` seco, `b` sorbo.
+Clave `golden-chip:v2`: `design`, `palette`, `burn`, `waterEvery`, `vibrate`, `swiped`, `plan`, `night` y `history` (máximo 100 noches, con su detalle). Los registros son `{k, t}`: `d` trago, `w` agua, `s` seco, `b` sorbo.
 
 Si no existe, se lee una vez `golden-chip:v1` (la versión anterior) y se pasan la noche en curso, el historial y las preferencias. Las noches viejas no tienen detalle porque la versión anterior lo borraba. Si algo está dañado, se usan los valores por defecto.
 

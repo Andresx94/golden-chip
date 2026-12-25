@@ -5,12 +5,11 @@ import { Icon, IconButton, Safe } from "../components/ui";
 import { BURNS, DESIGNS, PALETTES, paletteOf, swatch } from "../lib/looks";
 import { countOf, formatChips, levelAt, plural, thirst, type Night } from "../lib/night";
 import { phraseFor, waterPhrase } from "../lib/phrases";
-import { share } from "../lib/share";
 import type { Game } from "../useGame";
 
-type Props = { game: Game; night: Night; onEnd: () => void };
+type Props = { game: Game; night: Night; onShare: (message: string) => void; onEnd: () => void };
 
-export function NightScreen({ game, night, onEnd }: Props) {
+export function NightScreen({ game, night, onShare, onEnd }: Props) {
   const { ev } = night;
   const counting = night.mode === "count";
   const level = levelAt(ev, game.now);
@@ -22,13 +21,16 @@ export function NightScreen({ game, night, onEnd }: Props) {
   const one = formatChips(level) === "1";
   const unit = `${one ? "ficha" : "fichas"} ${secos + sorbos ? "o más" : "encima"}`;
 
+  // Las tarjetas se asoman al empezar cada noche, y siempre si la persona aún no deslizó ninguna.
+  const showSwipe = ev.length === 0 || !game.swiped;
+
   const palette = paletteOf(game.palette);
   const nextColor = PALETTES[(PALETTES.indexOf(palette) + 1) % PALETTES.length];
 
   const shareNight = () => {
-    if (counting) return share(`Voy ${sips}. ¿Y tú?`);
+    if (counting) return onShare(`Voy ${sips}. ¿Y tú?`);
     const end = /[.?!…]$/.test(joke) ? "" : ".";
-    return share(`${joke}${end} Llevo ${formatChips(level)} ${unit}, ¿y tú?`);
+    return onShare(`${joke}${end} Llevo ${formatChips(level)} ${unit}, ¿y tú?`);
   };
 
   return (
@@ -65,8 +67,9 @@ export function NightScreen({ game, night, onEnd }: Props) {
             className="card-face"
             list={DESIGNS}
             id={game.design}
-            peek={ev.length === 0}
-            onChange={(design) => game.patch({ design })}
+            peek={showSwipe}
+            delay={500}
+            onChange={(design) => game.patch({ design, swiped: true })}
           >
             <Meter design={game.design} level={level} unit={unit} joke={joke} />
           </Swipe>
@@ -75,8 +78,9 @@ export function NightScreen({ game, night, onEnd }: Props) {
             className="card-burn"
             list={BURNS}
             id={game.burn}
-            peek={ev.length === 0}
-            onChange={(burn) => game.patch({ burn })}
+            peek={showSwipe}
+            delay={850}
+            onChange={(burn) => game.patch({ burn, swiped: true })}
           >
             <Burn kind={game.burn} night={night} />
           </Swipe>

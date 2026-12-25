@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
+import { ShareSheet } from "./components/ShareSheet";
 import { paletteOf, surfaceOf } from "./lib/looks";
 import { isStale } from "./lib/night";
 import { End } from "./screens/End";
@@ -30,6 +31,7 @@ export function App() {
   const game = useGame();
   const { view, open, back } = useView();
   const [resumed, setResumed] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
   const { night } = game;
 
   // Una noche olvidada (8 horas sin tocar nada) abre directo en el cierre.
@@ -61,13 +63,19 @@ export function App() {
     if (view === "history") return <History game={game} onBack={back} />;
     if (!night) {
       return (
-        <Start game={game} onHistory={() => open("history")} onSettings={() => open("settings")} />
+        <Start
+          game={game}
+          onShare={setMessage}
+          onHistory={() => open("history")}
+          onSettings={() => open("settings")}
+        />
       );
     }
     if (view === "end" || forgotten) {
       return (
         <End
           night={night}
+          onShare={setMessage}
           onSave={() => {
             game.finish();
             setResumed(false);
@@ -77,12 +85,15 @@ export function App() {
         />
       );
     }
-    return <NightScreen game={game} night={night} onEnd={() => open("end")} />;
+    return <NightScreen game={game} night={night} onShare={setMessage} onEnd={() => open("end")} />;
   };
 
   return (
     <div className="look" style={colors}>
-      <main className={`app d-${game.design} ${counting ? "count" : ""}`}>{screen()}</main>
+      <main className={`app d-${game.design} ${counting ? "count" : ""}`}>
+        {screen()}
+        <ShareSheet message={message} onClose={() => setMessage(null)} />
+      </main>
     </div>
   );
 }
