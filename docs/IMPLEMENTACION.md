@@ -16,42 +16,36 @@ Una página web (SPA de React + Vite) que se **instala como app** en el teléfon
 | Archivo | Qué hace |
 | --- | --- |
 | `src/main.tsx` | Arranca React y registra el service worker. |
-| `src/pwa.ts` | Service worker (solo en la versión compilada), recarga cuando hay versión nueva y el botón "Instalar". |
+| `src/App.tsx` | Decide la pantalla, pone los colores y enlaza el botón atrás de Android. |
+| `src/useGame.ts` | Estado, reloj y acciones (marcar, quitar, cerrar la noche). |
+| `src/lib/night.ts` | Reglas sin React: nivel, agua que toca, cierre, formatos. |
+| `src/lib/phrases.ts` | Frases por nivel, de subida y de bajada. |
+| `src/lib/looks.ts` | Diseños y paletas. |
+| `src/lib/storage.ts` | Lee, valida y guarda en `localStorage`. |
+| `src/components/Meter.tsx` | Los 5 diseños del medidor. |
+| `src/screens/` | Inicio, noche, cierre, historial y ajustes. |
+| `src/pwa.ts` | Service worker (solo en la versión compilada), recarga con versión nueva y botón "Instalar". |
 | `public/manifest.webmanifest`, `public/icons/` | Nombre, colores e iconos para instalarla. |
-| `public/sw.js` | Service worker hecho a mano (sin dependencias). |
-| `src/prototype/store.tsx` | Estado de la app (React Context): navegación, reloj, noche, preferencias. |
-| `src/prototype/storage.ts` | Lee y guarda en `localStorage` (clave `golden-chip:v1`), y valida lo leído. |
-| `src/prototype/logic.ts` | Reglas sin React: fichas activas, cielo según la hora, avisos, puntaje, formatos de hora. |
-| `src/prototype/data.ts` | Textos fijos: tragos, tamaños, comidas, avisos, ánimos. |
-| `src/prototype/screens/` | Pantallas. `components/`: ficha, vaso, cielo, marco de teléfono. |
+| `public/sw.js` | Service worker hecho a mano. |
 
-Las únicas dependencias de la app son `react`, `react-dom` y `framer-motion`. Los componentes de shadcn, Radix, TanStack y demás que trajo la plantilla de Lovable se quitaron el 2026-12-19 porque no se usaban.
-
-## Animaciones y rendimiento en el teléfono
-
-En el teléfono los cambios de pantalla iban lentos. Las causas y cómo quedó:
-
-- **Cielo (`LivingSky`):** antes cada pantalla montaba el suyo (con 40 a 90 partículas animadas por JavaScript y el fondo apareciendo en 1,4 s). Ahora hay **uno solo** en `Prototype.tsx`, fuera de las pantallas; `skyFor()` decide el cielo de cada pantalla. En pantallas táctiles usa el 40 % de las partículas (70 % en la PC).
-- **Cambio de pantalla:** antes `AnimatePresence mode="wait"` esperaba a que la pantalla saliera (0,35 s) para montar la nueva y animarla (otros 0,35 s). Ahora la nueva entra a la vez que la otra se va (0,18 s y 0,1 s), solo con opacidad.
-- **Lo que se repite sin fin** (partículas, brillo del cielo, fichas, vaso): animaciones CSS en `styles.css` (`sky-*`, `chip-sway`, `glass-bob`) que solo cambian opacidad o transform, así el navegador las hace en la GPU.
-- **Sin blur:** el brillo del cielo es un degradado radial (no hace falta `blur-3xl`) y `glass-panel` ya no usa `backdrop-filter` (en Chrome de Android no se aplicaba igual: el CSS compilado solo dejaba la versión `-webkit-`).
-- **Movimiento reducido:** el del sistema o el de Ajustes apaga las animaciones CSS (clase `reduce-motion` en el marco) y las de framer-motion (`MotionConfig`).
+Las únicas dependencias de la app son `react` y `react-dom`. El 2026-12-24 se rehízo la interfaz desde cero y se quitaron `framer-motion` y Tailwind.
 
 ## Cómo funciona la noche
 
-- **Datos guardados** (`storage.ts`): `night` (inicio, fichas del plan y lista de registros con su hora real `at`), `history` (noches cerradas, máximo 60), `themeId`, `skyOverride`, `prefs` y `onboarded`. Se guarda en cada cambio. Si lo guardado está dañado, se usan los valores por defecto en vez de romper la app.
-- **Reloj** (`store.tsx`): `now` se actualiza cada 30 s y al volver a la app (`visibilitychange`, `focus`). Todo lo que depende del tiempo se calcula desde `now`, así que se mantiene al día aunque el teléfono haya estado bloqueado.
-- **Fichas por trago** (`data.ts`, `DRINKS` y `SIZES`): 1 ficha = 1 trago estándar (cerveza, copa de vino, shot). Coctel y doble = 2, submarino = 3. Grande ×1,5 y Doble ×2, redondeado y mínimo 1 (`chipsForDrink`).
-- **Fichas encima** (`activeChips`): cada trago suma sus fichas y se resta **1 ficha por hora** (`CHIPS_PER_HOUR`). El store lo redondea a un decimal para que el número, el nivel y el medidor coincidan. El vaso y el medidor se llenan con 8 (`FULL_GLASS_CHIPS`). Es un estimado para jugar, **no una medida médica**.
-- **Niveles** (`LEVELS`, `levelFor`, `adviceFor`): según las fichas encima, con humor y colores suaves. Desde 6 dice "hoy no manejas".
-- **Buen ritmo** (`minutesToPace`): 1 ficha encima o menos (`PACE_CHIPS`); el tablero dice cuánto falta para volver.
-- **Agua** (`waterOwed`): toca 1 vaso cada `prefs.waterEvery` fichas gastadas (2 por defecto, de 1 a 4 en Ajustes).
-- **Logros** (`badgesFor`): Hidratado, Con base, Paso de tortuga (2 o más tragos sin pasar de 2 encima) y Dentro del plan. **Puntaje** (`rhythmScore`): resta pasarse del plan, deber agua y acumular más de 2 encima; comer suma.
-- **Registrar:** "+ Agua" guarda con un toque; "+ Trago" y "+ Comida" abren una hoja y guardan al tocar la opción. Todo registro muestra un aviso (`Toast`, 6 s) con **Deshacer**; quitar desde "Mi noche" también se puede deshacer.
-- **Cielo:** según la hora real (`skyPhaseFor`), o fijo si se eligió uno en Ajustes.
-- **Avisos** (`nudgesFor`): dependen de lo que pasó: taxi (6 o más encima), agua que toca, plan superado, trago reciente, comida (más de 2 h).
-- **Cerrar la noche:** el resumen guarda la noche en la historia y deja todo listo para la siguiente.
-- **Navegación:** la app tiene su propia pila de pantallas, enlazada con el historial del navegador, así que **el botón atrás de Android** vuelve a la pantalla anterior en vez de cerrar la app. Las pestañas de abajo y el final de cada flujo (`resetTo`) limpian la pila, para que atrás no repita un trago ya guardado.
+- **Nivel** (`levelAt`): cada trago suma 1 ficha y se resta 1 por hora. Lleno = 8 (`FULL`). Es un estimado para jugar, **no una medida médica**.
+- **Frase** (`phraseFor`): según el nivel. Si pasaron más de 40 minutos sin tomar, usa las de bajada. El turno avanza con cada trago y cada 12 minutos; cada noche baraja las listas en otro orden.
+- **Agua** (`thirst`): 1 vaso cada `waterEvery` tragos (2 por defecto). Dos secos o sorbos cuentan como un trago.
+- **Contador:** los secos y sorbos no suben el medidor. Al volver, dice "fichas o más".
+- **Quitar:** borra lo último que se marcó en el modo actual.
+- **Noche olvidada:** si pasan 8 horas sin tocar nada, la app abre en el cierre.
+- **Reloj:** se actualiza cada 15 s y al volver a la app. Todo se calcula con la hora guardada de cada registro.
+- **Botón atrás:** cada pantalla entra al historial del navegador, así que atrás vuelve en vez de cerrar la app.
+
+## Datos guardados
+
+Clave `golden-chip:v2`: `design`, `palette`, `waterEvery`, `vibrate`, `plan`, `night` y `history` (máximo 100 noches, con su detalle). Los registros son `{k, t}`: `d` trago, `w` agua, `s` seco, `b` sorbo.
+
+Si no existe, se lee una vez `golden-chip:v1` (la versión anterior) y se pasan la noche en curso, el historial y las preferencias. Las noches viejas no tienen detalle porque la versión anterior lo borraba. Si algo está dañado, se usan los valores por defecto.
 
 ## Actualizaciones (por qué ya no se queda pegada)
 
@@ -59,7 +53,8 @@ En el teléfono los cambios de pantalla iban lentos. Las causas y cómo quedó:
 
 - **Páginas:** primero la red. Así, si hay versión nueva, llega en la siguiente apertura. Sin internet, usa la copia guardada.
 - **`/assets/`:** los archivos llevan un hash en el nombre, así que se guardan una vez y no cambian.
-- **Fuentes de Google y lo demás:** sirve la copia guardada y la renueva por detrás.
+- **Primera visita:** al instalarse guarda también el código, los estilos y las letras, para abrir sin internet desde el principio.
+- **Lo demás:** sirve la copia guardada y la renueva por detrás.
 - Cuando la app vuelve a primer plano busca un `sw.js` nuevo. Si lo hay, este toma el control y la página se recarga sola una vez.
 - Si se cambia la lógica de `sw.js`, hay que subir el número de `CACHE` para que se borren las copias viejas.
 
