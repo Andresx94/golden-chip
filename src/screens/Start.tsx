@@ -1,17 +1,21 @@
 import { IconButton, Safe, ShareButton } from "../components/ui";
 import { MAX_PLAN } from "../lib/night";
-import { share } from "../lib/share";
 import { usePwaInstall } from "../pwa";
 import type { Game } from "../useGame";
 
-type Props = { game: Game; onHistory: () => void; onSettings: () => void };
+type Props = {
+  game: Game;
+  onShare: (message: string) => void;
+  onHistory: () => void;
+  onSettings: () => void;
+};
 
-export function Start({ game, onHistory, onSettings }: Props) {
+export function Start({ game, onShare, onHistory, onSettings }: Props) {
   const pwa = usePwaInstall();
   return (
     <div className="scr">
       <div className="top">
-        <ShareButton onClick={() => share("Hoy contamos fichas. Abre la tuya:")} />
+        <ShareButton onClick={() => onShare("Hoy contamos fichas. ¿Te sumas?")} />
         <span />
         <IconButton icon="history" label="Historial" onClick={onHistory} />
         <IconButton icon="settings" label="Ajustes" onClick={onSettings} />

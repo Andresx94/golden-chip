@@ -31,6 +31,12 @@ Un alcoholímetro de broma. Se usa de noche, con una mano y sin ganas de leer: *
 - **Arriba:** compartir (solo ícono), color y "Terminar noche" con una luna. Ajustes no está en la noche: se abre desde el inicio.
 - **Palanca Medidor/Contador:** debajo de los botones, separada de la información.
 
+## Ícono y compartir (2026-12-25)
+
+- **Ícono:** la ficha dorada con la cara. El original es `docs/icono.svg`; de ahí salen `public/favicon.ico` y `public/icons/`. Reemplaza el corazón de Lovable.
+- **Imagen del enlace:** `public/icons/enlace.jpg` (1200×630), la que muestran WhatsApp y Facebook.
+- **Compartir:** menú propio con WhatsApp y Facebook primero, porque el del teléfono ordena las apps a su manera. "Más" abre el del teléfono. Facebook solo recibe el enlace, no el mensaje.
+
 ## Medidas y movimiento
 
 - El número y el dibujo se miden contra su tarjeta (`--rest` y `--joke` en `styles.css`); lo demás, contra la pantalla. Tamaños en `cqh` y `cqw`, para que todo entre desde 320×568. Botones de 44 px o más; texto de 13 px o más.

@@ -25,6 +25,7 @@ Una página web (SPA de React + Vite) que se **instala como app** en el teléfon
 | `src/components/Meter.tsx` | Los 5 diseños del medidor. |
 | `src/components/Burn.tsx` | El temporizador: reloj, arena o curva. Tiene su propio reloj de 1 s. |
 | `src/components/Swipe.tsx` | Tarjeta que se desliza (dedo, mouse o flechas) para elegir de una lista. |
+| `src/components/ShareSheet.tsx` | Menú de compartir: WhatsApp, Facebook, copiar y el del teléfono. |
 | `src/screens/` | Inicio, noche, cierre, historial y ajustes. |
 | `src/pwa.ts` | Service worker (solo en la versión compilada), recarga con versión nueva y botón "Instalar". |
 | `public/manifest.webmanifest`, `public/icons/` | Nombre, colores e iconos para instalarla. |

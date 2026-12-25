@@ -5,12 +5,11 @@ import { Icon, IconButton, Safe } from "../components/ui";
 import { BURNS, DESIGNS, PALETTES, paletteOf, swatch } from "../lib/looks";
 import { countOf, formatChips, levelAt, plural, thirst, type Night } from "../lib/night";
 import { phraseFor, waterPhrase } from "../lib/phrases";
-import { share } from "../lib/share";
 import type { Game } from "../useGame";
 
-type Props = { game: Game; night: Night; onEnd: () => void };
+type Props = { game: Game; night: Night; onShare: (message: string) => void; onEnd: () => void };
 
-export function NightScreen({ game, night, onEnd }: Props) {
+export function NightScreen({ game, night, onShare, onEnd }: Props) {
   const { ev } = night;
   const counting = night.mode === "count";
   const level = levelAt(ev, game.now);
@@ -29,9 +28,9 @@ export function NightScreen({ game, night, onEnd }: Props) {
   const nextColor = PALETTES[(PALETTES.indexOf(palette) + 1) % PALETTES.length];
 
   const shareNight = () => {
-    if (counting) return share(`Voy ${sips}. ¿Y tú?`);
+    if (counting) return onShare(`Voy ${sips}. ¿Y tú?`);
     const end = /[.?!…]$/.test(joke) ? "" : ".";
-    return share(`${joke}${end} Llevo ${formatChips(level)} ${unit}, ¿y tú?`);
+    return onShare(`${joke}${end} Llevo ${formatChips(level)} ${unit}, ¿y tú?`);
   };
 
   return (

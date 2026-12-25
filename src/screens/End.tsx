@@ -2,12 +2,16 @@ import { NightFacts } from "../components/NightFacts";
 import { ShareButton } from "../components/ui";
 import { closeNight, countOf, type Night } from "../lib/night";
 import { endPhrase } from "../lib/phrases";
-import { share } from "../lib/share";
 
-type Props = { night: Night; onSave: () => void; onBack: () => void };
+type Props = {
+  night: Night;
+  onShare: (message: string) => void;
+  onSave: () => void;
+  onBack: () => void;
+};
 
 /** Cierre: lo que dijiste contra lo que tomaste. Es el único lugar donde aparece el plan. */
-export function End({ night, onSave, onBack }: Props) {
+export function End({ night, onShare, onSave, onBack }: Props) {
   const summary = closeNight(night);
   const { drinks, plan } = summary;
   const sips = countOf(night.ev, "s") + countOf(night.ev, "b");
@@ -16,7 +20,7 @@ export function End({ night, onSave, onBack }: Props) {
   return (
     <div className="scr">
       <div className="top">
-        <ShareButton onClick={() => share(`Dije ${plan}, tomé ${drinks}. ${phrase} ¿Y tú?`)} />
+        <ShareButton onClick={() => onShare(`Dije ${plan}, tomé ${drinks}. ${phrase} ¿Y tú?`)} />
       </div>
       <div className="mid">
         <h1>

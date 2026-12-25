@@ -3,15 +3,15 @@
 // - Archivos de /assets/ (llevan hash en el nombre): de la copia guardada, no cambian nunca.
 // - Lo demás: la copia guardada al instante y se renueva por detrás.
 // Si cambias esta lógica, sube CACHE para que se borre lo viejo.
-const CACHE = "golden-chip-v2";
+const CACHE = "golden-chip-v3";
 const BASE = new URL(self.registration.scope).pathname; // "/golden-chip/"
 const PRECACHE = [
   BASE,
   `${BASE}manifest.webmanifest`,
-  `${BASE}favicon.ico`,
-  `${BASE}icons/icon-192.png`,
-  `${BASE}icons/icon-512.png`,
-  `${BASE}icons/apple-touch-icon.png`,
+  `${BASE}favicon.ico?v=2`,
+  `${BASE}icons/icon-192.png?v=2`,
+  `${BASE}icons/icon-512.png?v=2`,
+  `${BASE}icons/apple-touch-icon.png?v=2`,
 ];
 
 // Guarda el código, los estilos y las letras, para que abra sin internet desde la primera visita.
