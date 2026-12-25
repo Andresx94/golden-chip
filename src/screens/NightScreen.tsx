@@ -22,6 +22,9 @@ export function NightScreen({ game, night, onEnd }: Props) {
   const one = formatChips(level) === "1";
   const unit = `${one ? "ficha" : "fichas"} ${secos + sorbos ? "o más" : "encima"}`;
 
+  // Las tarjetas se asoman al empezar cada noche, y siempre si la persona aún no deslizó ninguna.
+  const showSwipe = ev.length === 0 || !game.swiped;
+
   const palette = paletteOf(game.palette);
   const nextColor = PALETTES[(PALETTES.indexOf(palette) + 1) % PALETTES.length];
 
@@ -65,8 +68,9 @@ export function NightScreen({ game, night, onEnd }: Props) {
             className="card-face"
             list={DESIGNS}
             id={game.design}
-            peek={ev.length === 0}
-            onChange={(design) => game.patch({ design })}
+            peek={showSwipe}
+            delay={500}
+            onChange={(design) => game.patch({ design, swiped: true })}
           >
             <Meter design={game.design} level={level} unit={unit} joke={joke} />
           </Swipe>
@@ -75,8 +79,9 @@ export function NightScreen({ game, night, onEnd }: Props) {
             className="card-burn"
             list={BURNS}
             id={game.burn}
-            peek={ev.length === 0}
-            onChange={(burn) => game.patch({ burn })}
+            peek={showSwipe}
+            delay={850}
+            onChange={(burn) => game.patch({ burn, swiped: true })}
           >
             <Burn kind={game.burn} night={night} />
           </Swipe>

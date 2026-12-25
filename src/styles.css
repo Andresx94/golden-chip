@@ -205,6 +205,7 @@ button:disabled {
 }
 .card-burn {
   flex: none;
+  margin: 5px 0;
 }
 .swipe {
   touch-action: pan-y;
@@ -212,23 +213,6 @@ button:disabled {
   -webkit-user-select: none;
   cursor: grab;
 }
-.dots {
-  flex: none;
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-}
-.dots i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.35;
-}
-.dots .on {
-  opacity: 1;
-}
-
 /* La fila que muestra que las fichas se queman. Cada forma tiene alto fijo. */
 .burn {
   --sand: var(--act);

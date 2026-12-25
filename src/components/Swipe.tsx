@@ -1,5 +1,5 @@
 // Tarjeta que se desliza hacia los lados para elegir de una lista, con el dedo, el mouse o las
-// flechas. Debajo lleva un punto por opción.
+// flechas. No lleva marcas: se sabe que se desliza porque se asoma sola, y también si la tocan.
 import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
 import { nextId } from "../lib/looks";
 
@@ -15,8 +15,9 @@ type Props<T extends string> = {
   className: string;
   list: readonly { id: T; name: string }[];
   id: T;
-  /** Al aparecer se asoma un poco, para que se note que se desliza. */
+  /** Si se asoma sola al aparecer, y cuántos ms espera. */
   peek: boolean;
+  delay: number;
   onChange: (id: T) => void;
   children: ReactNode;
 };
@@ -27,21 +28,27 @@ export function Swipe<T extends string>({
   list,
   id,
   peek,
+  delay,
   onChange,
   children,
 }: Props<T>) {
   const card = useRef<HTMLDivElement>(null);
   const from = useRef<{ x: number; dx: number } | null>(null);
 
-  const peekOnce = useRef(peek);
-  useEffect(() => {
-    if (!peekOnce.current || calm()) return;
-    peekOnce.current = false;
+  /** Se corre un poco y vuelve, como una tarjeta que tiene otra al lado. */
+  const nudge = (wait = 0) => {
+    if (calm()) return;
     card.current?.animate(
-      { transform: ["none", "translateX(-28px)", "none"] },
-      { duration: 700, delay: 500, easing: "ease-in-out" },
+      { transform: ["none", "translateX(-36px)", "translateX(6px)", "none"] },
+      { duration: 620, delay: wait, easing: "ease-in-out" },
     );
-  }, []);
+  };
+
+  const first = useRef(peek);
+  useEffect(() => {
+    if (first.current) nudge(delay);
+    first.current = false;
+  }, [delay]);
 
   const move = (dx: number) => {
     if (card.current) card.current.style.transform = dx ? `translateX(${dx}px)` : "";
@@ -71,7 +78,10 @@ export function Swipe<T extends string>({
   const onRelease = (e: PointerEvent) => {
     const dx = from.current?.dx ?? 0;
     from.current = null;
-    if (!dx) return;
+    if (!dx) {
+      if (e.type === "pointerup") nudge();
+      return;
+    }
     if (e.type === "pointerup" && Math.abs(dx) > ENOUGH) return step(dx < 0 ? 1 : -1);
     move(0);
     card.current?.animate(
@@ -98,11 +108,6 @@ export function Swipe<T extends string>({
         }}
       >
         {children}
-      </div>
-      <div className="dots" aria-hidden="true">
-        {list.map((x) => (
-          <i key={x.id} className={x.id === id ? "on" : ""} />
-        ))}
       </div>
     </>
   );

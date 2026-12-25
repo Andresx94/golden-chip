@@ -26,7 +26,7 @@ Un alcoholímetro de broma. Se usa de noche, con una mano y sin ganas de leer: *
 ## Durante la noche (2026-12-25)
 
 - **Que se note que baja:** una fila con la hora de inicio y cómo se quema la ficha. Tres formas: Reloj (la que sale al empezar), Arena y Curva. La idea viene de Zero, una app de ayuno.
-- **Tarjetas que se deslizan:** el diseño y el temporizador, cada uno con sus puntos y sin borde. En una noche nueva se asoman una vez, para que se note.
+- **Tarjetas que se deslizan:** el diseño y el temporizador, sin borde ni marcas. Se sabe por el movimiento: se asoman al empezar cada noche (y siempre, hasta que la persona deslice una vez) y también si las tocan.
 - **Color:** un círculo de dos colores arriba; cada toque pasa a la paleta siguiente.
 - **Arriba:** compartir (solo ícono), color y "Terminar noche" con una luna. Ajustes no está en la noche: se abre desde el inicio.
 - **Palanca Medidor/Contador:** debajo de los botones, separada de la información.
@@ -46,4 +46,5 @@ Un alcoholímetro de broma. Se usa de noche, con una mano y sin ganas de leer: *
 
 - Mucho texto, datos repetidos y avisos que aparecen de la nada.
 - El plan ("vas 5 de 7") durante la noche: solo va en el cierre.
+- Puntos de carrusel debajo de las tarjetas: llenan el diseño.
 - Menús chicos, esperas y animaciones de fondo.
