@@ -25,7 +25,7 @@ export type SavedNight = {
   ev: NightEvent[];
 };
 
-const HOUR = 3_600_000;
+export const HOUR = 3_600_000;
 /** Fichas con las que el medidor se ve lleno. */
 export const FULL = 8;
 export const MAX_PLAN = 20;
@@ -46,6 +46,28 @@ export function levelAt(ev: NightEvent[], at: number) {
     last = e.t;
   }
   return Math.max(0, level - (at - last) / HOUR);
+}
+
+/** Puntos [hora, nivel] para dibujar la noche desde el inicio hasta `at`. */
+export function levelPath(night: Night, at: number) {
+  const points: [number, number][] = [[night.start, 0]];
+  let level = 0;
+  let last = night.start;
+  const fallTo = (t: number) => {
+    const zero = last + level * HOUR;
+    if (level > 0 && zero < t) points.push([zero, 0]);
+    level = Math.max(0, level - (t - last) / HOUR);
+    last = t;
+    points.push([t, level]);
+  };
+  for (const e of night.ev) {
+    if (e.k !== "d") continue;
+    fallTo(e.t);
+    level += 1;
+    points.push([e.t, level]);
+  }
+  fallTo(at);
+  return points;
 }
 
 export function peakOf(ev: NightEvent[]) {

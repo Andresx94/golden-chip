@@ -10,7 +10,8 @@ Un alcoholímetro de broma para el teléfono. Marcas cada trago, el nivel sube, 
 - **Modo Contador:** para cuando ya no se sabe cuánto hay en el vaso. Cuenta secos y sorbos, sin medidor. Al volver, el medidor dice "o más".
 - **Al cerrar la noche:** "Dijiste 5. Tomaste 8.", y queda guardada en el historial.
 - **Compartir:** manda cómo vas con el enlace a la app. Cada amigo lleva su cuenta en su propio teléfono.
-- **5 diseños y 14 colores** para elegir en Ajustes.
+- **Se ve cómo se queman:** un reloj, un reloj de arena o la curva de la noche, con la hora en que empezaste.
+- **5 diseños y 14 colores:** se eligen en Ajustes o durante la noche. La tarjeta y el temporizador se deslizan; el color cambia con un toque.
 
 Es un juego y un estimado: no es una medida médica ni sirve para saber si puedes manejar. Si tomaste, no manejes.
 

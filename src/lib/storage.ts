@@ -1,5 +1,5 @@
 // Guarda todo en el teléfono (localStorage). No hay servidor ni cuentas.
-import { DESIGNS, PALETTES, type DesignId } from "./looks";
+import { BURNS, DESIGNS, PALETTES, type BurnId, type DesignId } from "./looks";
 import { MAX_PLAN, type EventKind, type Night, type NightEvent, type SavedNight } from "./night";
 
 const KEY = "golden-chip:v2";
@@ -10,6 +10,7 @@ const MAX_HISTORY = 100;
 export type Saved = {
   design: DesignId;
   palette: string;
+  burn: BurnId;
   waterEvery: number;
   vibrate: boolean;
   plan: number;
@@ -20,6 +21,7 @@ export type Saved = {
 export const DEFAULTS: Saved = {
   design: "face",
   palette: PALETTES[0].id,
+  burn: "clock",
   waterEvery: 2,
   vibrate: true,
   plan: 5,
@@ -73,6 +75,7 @@ function read(v: Obj): Saved {
   return {
     design: DESIGNS.find((d) => d.id === v.design)?.id ?? DEFAULTS.design,
     palette: PALETTES.find((p) => p.id === v.palette)?.id ?? DEFAULTS.palette,
+    burn: BURNS.find((b) => b.id === v.burn)?.id ?? DEFAULTS.burn,
     waterEvery: int(v.waterEvery, DEFAULTS.waterEvery, 1, 4),
     vibrate: v.vibrate !== false,
     plan: int(v.plan, DEFAULTS.plan, 1, MAX_PLAN),

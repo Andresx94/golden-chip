@@ -1,13 +1,16 @@
-import { Meter } from "../components/Meter";
-import { Icon, IconButton, Safe, ShareButton } from "../components/ui";
+import { Burn } from "../components/Burn";
+import { Liquid, Meter } from "../components/Meter";
+import { Swipe } from "../components/Swipe";
+import { Icon, IconButton, Safe } from "../components/ui";
+import { BURNS, DESIGNS, PALETTES, paletteOf, swatch } from "../lib/looks";
 import { countOf, formatChips, levelAt, plural, thirst, type Night } from "../lib/night";
 import { phraseFor, waterPhrase } from "../lib/phrases";
 import { share } from "../lib/share";
 import type { Game } from "../useGame";
 
-type Props = { game: Game; night: Night; onEnd: () => void; onSettings: () => void };
+type Props = { game: Game; night: Night; onEnd: () => void };
 
-export function NightScreen({ game, night, onEnd, onSettings }: Props) {
+export function NightScreen({ game, night, onEnd }: Props) {
   const { ev } = night;
   const counting = night.mode === "count";
   const level = levelAt(ev, game.now);
@@ -19,6 +22,9 @@ export function NightScreen({ game, night, onEnd, onSettings }: Props) {
   const one = formatChips(level) === "1";
   const unit = `${one ? "ficha" : "fichas"} ${secos + sorbos ? "o más" : "encima"}`;
 
+  const palette = paletteOf(game.palette);
+  const nextColor = PALETTES[(PALETTES.indexOf(palette) + 1) % PALETTES.length];
+
   const shareNight = () => {
     if (counting) return share(`Voy ${sips}. ¿Y tú?`);
     const end = /[.?!…]$/.test(joke) ? "" : ".";
@@ -28,21 +34,56 @@ export function NightScreen({ game, night, onEnd, onSettings }: Props) {
   return (
     <div className="scr">
       <div className="top">
-        <ShareButton onClick={shareNight} />
+        <IconButton icon="share" label="Compartir" onClick={shareNight} />
+        <button
+          className="icon hue"
+          aria-label={`Color ${palette.name}. Cambiar a ${nextColor.name}`}
+          onClick={() => game.patch({ palette: nextColor.id })}
+        >
+          <i style={{ background: swatch(palette) }} />
+        </button>
         <span />
-        <IconButton icon="settings" label="Ajustes" onClick={onSettings} />
-        <button onClick={onEnd}>Cerrar noche</button>
+        <button className="end" onClick={onEnd}>
+          <Icon name="moon" />
+          Terminar noche
+        </button>
       </div>
 
       {counting ? (
-        <div className="face">
-          <div className="num">{secos + sorbos}</div>
-          <div className="unit">{sips}</div>
-        </div>
+        <>
+          <div className="face">
+            <div className="num">{secos + sorbos}</div>
+            <div className="unit">{sips}</div>
+          </div>
+          <Burn kind={game.burn} night={night} counting />
+        </>
       ) : (
-        <Meter design={game.design} level={level} unit={unit} joke={joke} />
+        <>
+          <Liquid design={game.design} level={level} />
+          <Swipe
+            name="Diseño"
+            className="card-face"
+            list={DESIGNS}
+            id={game.design}
+            peek={ev.length === 0}
+            onChange={(design) => game.patch({ design })}
+          >
+            <Meter design={game.design} level={level} unit={unit} joke={joke} />
+          </Swipe>
+          <Swipe
+            name="Temporizador"
+            className="card-burn"
+            list={BURNS}
+            id={game.burn}
+            peek={ev.length === 0}
+            onChange={(burn) => game.patch({ burn })}
+          >
+            <Burn kind={game.burn} night={night} />
+          </Swipe>
+        </>
       )}
 
+      <Actions game={game} night={night} counting={counting} />
       <button
         className="lever"
         role="switch"
@@ -50,12 +91,10 @@ export function NightScreen({ game, night, onEnd, onSettings }: Props) {
         aria-label="Modo contador"
         onClick={() => game.setMode(counting ? "meter" : "count")}
       >
-        <span>Medidor</span>
         <b />
+        <span>Medidor</span>
         <span>Contador</span>
       </button>
-
-      <Actions game={game} night={night} counting={counting} />
       <Safe />
     </div>
   );

@@ -3,6 +3,19 @@
 import type { DesignId } from "../lib/looks";
 import { formatChips, FULL } from "../lib/night";
 
+/** Lo que llena la pantalla detrás del medidor: solo el diseño Vaso. */
+export function Liquid({ design, level }: { design: DesignId; level: number }) {
+  if (design !== "glass") return null;
+  const fill = Math.min(1, level / FULL);
+  return (
+    <div className="liquid" style={{ transform: `translateY(${100 - fill * 92}%)` }}>
+      <svg viewBox="0 0 400 16" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 16V8Q50-4 100 8T200 8T300 8T400 8V16Z" />
+      </svg>
+    </div>
+  );
+}
+
 type Props = { design: DesignId; level: number; unit: string; joke?: string };
 
 const PILE = 9;
@@ -25,17 +38,10 @@ export function Meter({ design, level, unit, joke }: Props) {
   switch (design) {
     case "glass":
       return (
-        <>
-          <div className="liquid" style={{ transform: `translateY(${100 - fill * 92}%)` }}>
-            <svg viewBox="0 0 400 16" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0 16V8Q50-4 100 8T200 8T300 8T400 8V16Z" />
-            </svg>
-          </div>
-          <div className="face">
-            {number}
-            {phrase}
-          </div>
-        </>
+        <div className="face">
+          {number}
+          {phrase}
+        </div>
       );
     case "chips":
       return (

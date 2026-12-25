@@ -23,6 +23,8 @@ Una página web (SPA de React + Vite) que se **instala como app** en el teléfon
 | `src/lib/looks.ts` | Diseños y paletas. |
 | `src/lib/storage.ts` | Lee, valida y guarda en `localStorage`. |
 | `src/components/Meter.tsx` | Los 5 diseños del medidor. |
+| `src/components/Burn.tsx` | El temporizador: reloj, arena o curva. Tiene su propio reloj de 1 s. |
+| `src/components/Swipe.tsx` | Tarjeta que se desliza (dedo, mouse o flechas) para elegir de una lista. |
 | `src/screens/` | Inicio, noche, cierre, historial y ajustes. |
 | `src/pwa.ts` | Service worker (solo en la versión compilada), recarga con versión nueva y botón "Instalar". |
 | `public/manifest.webmanifest`, `public/icons/` | Nombre, colores e iconos para instalarla. |
@@ -33,6 +35,7 @@ Las únicas dependencias de la app son `react` y `react-dom`. El 2026-12-24 se r
 ## Cómo funciona la noche
 
 - **Nivel** (`levelAt`): cada trago suma 1 ficha y se resta 1 por hora. Lleno = 8 (`FULL`). Es un estimado para jugar, **no una medida médica**.
+- **Temporizador:** muestra lo que falta para que se queme la ficha en curso; otro trago se suma a la cola y no cambia ese tiempo. La curva sale de `levelPath`.
 - **Frase** (`phraseFor`): según el nivel. Si pasaron más de 40 minutos sin tomar, usa las de bajada. El turno avanza con cada trago y cada 12 minutos; cada noche baraja las listas en otro orden.
 - **Agua** (`thirst`): 1 vaso cada `waterEvery` tragos (2 por defecto). Dos secos o sorbos cuentan como un trago.
 - **Contador:** los secos y sorbos no suben el medidor. Al volver, dice "fichas o más".
@@ -43,7 +46,7 @@ Las únicas dependencias de la app son `react` y `react-dom`. El 2026-12-24 se r
 
 ## Datos guardados
 
-Clave `golden-chip:v2`: `design`, `palette`, `waterEvery`, `vibrate`, `plan`, `night` y `history` (máximo 100 noches, con su detalle). Los registros son `{k, t}`: `d` trago, `w` agua, `s` seco, `b` sorbo.
+Clave `golden-chip:v2`: `design`, `palette`, `burn`, `waterEvery`, `vibrate`, `plan`, `night` y `history` (máximo 100 noches, con su detalle). Los registros son `{k, t}`: `d` trago, `w` agua, `s` seco, `b` sorbo.
 
 Si no existe, se lee una vez `golden-chip:v1` (la versión anterior) y se pasan la noche en curso, el historial y las preferencias. Las noches viejas no tienen detalle porque la versión anterior lo borraba. Si algo está dañado, se usan los valores por defecto.
 

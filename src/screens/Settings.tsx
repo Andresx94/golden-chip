@@ -1,17 +1,30 @@
 import { useState } from "react";
-import { Meter } from "../components/Meter";
+import { Burn } from "../components/Burn";
+import { Liquid, Meter } from "../components/Meter";
 import { Page } from "../components/ui";
-import { DESIGNS, PALETTES, paletteOf } from "../lib/looks";
+import { BURNS, DESIGNS, PALETTES, paletteOf, swatch } from "../lib/looks";
+import { HOUR, levelAt, type Night } from "../lib/night";
 import { usePwaInstall } from "../pwa";
 import type { Game } from "../useGame";
 
 type Props = { game: Game; onBack: () => void; onHistory: () => void };
 
+/** Una noche de mentira para la vista previa: seis tragos en dos horas y media. */
+function sampleNight(): Night {
+  const start = Date.now() - 2.5 * HOUR;
+  const ev = [0, 0.5, 0.8, 1.4, 1.7, 2.1].map((h) => ({ k: "d" as const, t: start + h * HOUR }));
+  return { start, plan: 5, mode: "meter", ev };
+}
+
 export function Settings({ game, onBack, onHistory }: Props) {
+  const [sample] = useState(sampleNight);
+  const level = levelAt(sample.ev, game.now);
   return (
     <Page title="Ajustes" onBack={onBack}>
       <div className="peek" aria-hidden="true">
-        <Meter design={game.design} level={4.2} unit="fichas encima" />
+        <Liquid design={game.design} level={level} />
+        <Meter design={game.design} level={level} unit="fichas encima" />
+        <Burn kind={game.burn} night={sample} />
       </div>
 
       <h2>Diseño</h2>
@@ -28,6 +41,20 @@ export function Settings({ game, onBack, onHistory }: Props) {
         ))}
       </div>
 
+      <h2>Cómo se queman las fichas</h2>
+      <div className="opts">
+        {BURNS.map((b) => (
+          <button
+            key={b.id}
+            className="opt"
+            aria-pressed={b.id === game.burn}
+            onClick={() => game.patch({ burn: b.id })}
+          >
+            {b.name}
+          </button>
+        ))}
+      </div>
+
       <h2>Color: {paletteOf(game.palette).name}</h2>
       <div className="swatches">
         {PALETTES.map((p) => (
@@ -37,7 +64,7 @@ export function Settings({ game, onBack, onHistory }: Props) {
             aria-pressed={p.id === game.palette}
             onClick={() => game.patch({ palette: p.id })}
           >
-            <i style={{ background: `linear-gradient(90deg, ${p.main} 50%, ${p.act} 50%)` }} />
+            <i style={{ background: swatch(p) }} />
           </button>
         ))}
       </div>
