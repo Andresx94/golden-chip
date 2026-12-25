@@ -9,6 +9,15 @@ export const DESIGNS = [
 
 export type DesignId = (typeof DESIGNS)[number]["id"];
 
+/** Cómo se ve que las fichas se van quemando. */
+export const BURNS = [
+  { id: "clock", name: "Reloj" },
+  { id: "sand", name: "Arena" },
+  { id: "curve", name: "Curva" },
+] as const;
+
+export type BurnId = (typeof BURNS)[number]["id"];
+
 export type Palette = {
   id: string;
   name: string;
@@ -55,5 +64,14 @@ export function surfaceOf(design: DesignId, p: Palette, counting: boolean) {
   if (counting) return p.night;
   return design === "device" ? p.main : p.bg;
 }
+
+/** El que sigue en la lista (o el anterior, con `dir` -1); al final vuelve a empezar. */
+export function nextId<T extends string>(list: readonly { id: T }[], id: T, dir = 1) {
+  const i = list.findIndex((x) => x.id === id);
+  return list[(i + dir + list.length) % list.length].id;
+}
+
+/** Los dos colores que representan a una paleta. */
+export const swatch = (p: Palette) => `linear-gradient(90deg, ${p.main} 50%, ${p.act} 50%)`;
 
 export const paletteOf = (id: string) => PALETTES.find((p) => p.id === id) ?? PALETTES[0];

@@ -11,10 +11,10 @@ Un alcoholímetro de broma. Se usa de noche, con una mano y sin ganas de leer: *
 | Pantalla | Qué manda | Qué más hay |
 | --- | --- | --- |
 | Inicio | Cuántas fichas hoy | Explicación en letra grande, Empezar |
-| Medidor | Fichas encima y la frase | Trago (centro), Agua (izquierda), Quitar (derecha) |
+| Medidor | Fichas encima y la frase | Temporizador, Trago (centro), Agua (izquierda), Quitar (derecha) y, abajo, la palanca |
 | Contador | El número de secos y sorbos | Los colores se invierten; sin frase ni medidor |
 | Cierre | "Dijiste 5. Tomaste 8." | Punto más alto, agua, secos y sorbos |
-| Ajustes | Diseño y color | Agua, vibración, historial, instalar, borrar |
+| Ajustes | Diseño, temporizador y color, con vista previa | Agua, vibración, historial, instalar, borrar |
 | Historial | Una tarjeta por noche | Se abre con su detalle |
 
 ## Diseños y colores
@@ -23,11 +23,19 @@ Un alcoholímetro de broma. Se usa de noche, con una mano y sin ganas de leer: *
 - 14 paletas de 8 colores en `src/lib/looks.ts`. Contraste mínimo 4,5 entre texto y fondo: revisarlo al agregar una.
 - Letras: Rubik (general), Saira (Aparato) y Tilt Neon (Letrero), guardadas en `src/fonts/`.
 
+## Durante la noche (2026-12-25)
+
+- **Que se note que baja:** una fila con la hora de inicio y cómo se quema la ficha. Tres formas: Reloj (la que sale al empezar), Arena y Curva. La idea viene de Zero, una app de ayuno.
+- **Tarjetas que se deslizan:** el diseño y el temporizador, cada uno con sus puntos y sin borde. En una noche nueva se asoman una vez, para que se note.
+- **Color:** un círculo de dos colores arriba; cada toque pasa a la paleta siguiente.
+- **Arriba:** compartir (solo ícono), color y "Terminar noche" con una luna. Ajustes no está en la noche: se abre desde el inicio.
+- **Palanca Medidor/Contador:** debajo de los botones, separada de la información.
+
 ## Medidas y movimiento
 
-- Tamaños en `cqh` y `cqw`, para que todo entre desde 320×568. Botones de 44 px o más; texto de 13 px o más.
+- El número y el dibujo se miden contra su tarjeta (`--rest` y `--joke` en `styles.css`); lo demás, contra la pantalla. Tamaños en `cqh` y `cqw`, para que todo entre desde 320×568. Botones de 44 px o más; texto de 13 px o más.
 - La frase reserva siempre dos líneas y el globo de agua tiene su lugar fijo: nada se mueve al aparecer.
-- Solo se animan `transform`, `opacity` y el trazo del arco. Botones 120 ms, nivel 450 ms. Nada se mueve sin fin y nada hace esperar.
+- Solo se animan `transform`, `opacity` y el trazo del arco. Botones 120 ms, nivel 450 ms. Nada hace esperar. Lo único que se mueve sin parar es la llama, la arena o el punto de la curva: es la señal de que está controlando.
 
 ## Frases
 

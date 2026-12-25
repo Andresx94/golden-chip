@@ -77,14 +77,7 @@ export function App() {
         />
       );
     }
-    return (
-      <NightScreen
-        game={game}
-        night={night}
-        onEnd={() => open("end")}
-        onSettings={() => open("settings")}
-      />
-    );
+    return <NightScreen game={game} night={night} onEnd={() => open("end")} />;
   };
 
   return (

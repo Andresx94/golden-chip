@@ -4,7 +4,7 @@ Lo que falta hacer, lo que se podría mejorar y lo que hay que decidir. Cómo es
 
 ## Por decidir (Andres)
 
-- [ ] **Rediseño (rama `rediseno`, 2026-12-24):** probarlo, unirlo a `master` y publicarlo. Falta verlo en un teléfono real: instalarla, usar una noche y abrirla en modo avión.
+- [ ] **Probar en un teléfono real** la versión publicada: que deslizar las tarjetas sea cómodo, instalarla, usar una noche y abrirla en modo avión.
 - [ ] **Frases:** Andres corrige las que no suenen cochabambinas (`src/lib/phrases.ts`). Las palabras salen de glosarios de internet, no de una fuente oficial.
 - [ ] **Rama `gh-pages`** en GitHub: tiene la versión vieja y ya no se usa. Se puede borrar.
 - [ ] **Avisos de GitHub Actions:** `actions/checkout@v4` y `upload-pages-artifact@v3` usan Node 20, que GitHub ya da por viejo. Subir de versión cuando haya una nueva.
@@ -12,7 +12,14 @@ Lo que falta hacer, lo que se podría mejorar y lo que hay que decidir. Cómo es
 - [ ] **Lovable.** Se borró el código de TanStack Start (rutas, router, server) porque la app no lo usaba. Si se vuelve a editar desde Lovable, revisar que Lovable no lo recree ni se rompa.
 
 - [ ] **`bun.lock` desactualizado** desde que se quitaron dependencias (la última vez, `framer-motion` y Tailwind). El workflow corre `bun install` sin `--frozen-lockfile`, así que publica igual. Para dejarlo al día: instalar bun en la PC (o `npx bun install`) y subir el `bun.lock` nuevo.
+- [ ] **Un nivel de frases por ficha** (del 1 al 8), después de que Andres corrija la lista. Hoy un nivel abarca varias fichas.
 - [ ] Idea para después: ver en vivo los contadores de todo el grupo. Necesita un servidor.
+
+## Hecho: temporizador y tarjetas (2026-12-25, rama `feat/ritmo`)
+
+- [x] Se ve cómo se queman las fichas: Reloj, Arena o Curva, con la hora de inicio.
+- [x] El diseño y el temporizador se deslizan como tarjetas; el color cambia con un toque. Todo también en Ajustes, con vista previa.
+- [x] "Terminar noche" con ícono, compartir más discreto y palanca nueva debajo de los botones.
 
 ## Hecho en el rediseño (2026-12-24, rama `rediseno`)
 

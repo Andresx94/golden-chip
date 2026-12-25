@@ -69,6 +69,9 @@ button:disabled {
 
 /* Marco: los tamaños usan cqh y cqw, así todo entra en cualquier teléfono. */
 .app {
+  /* Se miden contra la tarjeta del diseño: letra de la frase y alto que queda sin ella. */
+  --joke: min(7.6cqw, 15cqh, 34px);
+  --rest: calc(100cqh - 2.24 * var(--joke) - 14px);
   --drop: color-mix(in srgb, #1f9be8 80%, var(--ink));
   position: relative;
   height: 100dvh;
@@ -110,6 +113,27 @@ button:disabled {
   width: 44px;
   justify-content: center;
 }
+/* Durante la noche: compartir y color son redondos; terminar tiene forma de botón. */
+.top .icon[aria-label="Compartir"],
+.top .end {
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.top .end {
+  padding: 0 16px 0 12px;
+}
+.hue i,
+.swatches i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.hue i {
+  width: 28px;
+  height: 28px;
+  box-shadow: 0 0 0 2px var(--ink);
+}
 .safe {
   flex: none;
   margin: 0;
@@ -129,13 +153,13 @@ button:disabled {
   text-align: center;
 }
 .num {
-  font-size: min(29cqh, 50cqw);
+  font-size: min(50cqw, calc((var(--rest) - 26px) / 0.9));
   line-height: 0.9;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
 .num.long {
-  font-size: min(22cqh, 36cqw);
+  font-size: min(36cqw, calc((var(--rest) - 26px) / 0.9));
 }
 .unit {
   font-size: 18px;
@@ -147,12 +171,12 @@ button:disabled {
   flex: none;
   width: 100%;
   height: 2.24em;
-  margin: 1.4cqh 0 0;
+  margin: 6px 0 0;
   display: grid;
   place-items: center;
   text-align: center;
   text-wrap: balance;
-  font-size: min(4.7cqh, 7.6cqw, 34px);
+  font-size: var(--joke);
   line-height: 1.12;
   font-weight: 700;
 }
@@ -164,10 +188,168 @@ button:disabled {
 }
 .read .num,
 .read .num.long {
-  font-size: min(10.5cqh, 80px);
+  font-size: min(29cqh, 80px);
 }
 .read .unit {
   margin: 0;
+}
+
+/* Tarjetas que se deslizan: el diseño arriba y el temporizador abajo */
+.card-face {
+  container-type: size;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.card-burn {
+  flex: none;
+}
+.swipe {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.dots {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.35;
+}
+.dots .on {
+  opacity: 1;
+}
+
+/* La fila que muestra que las fichas se queman. Cada forma tiene alto fijo. */
+.burn {
+  --sand: var(--act);
+  flex: none;
+  position: relative;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.d-glass .burn,
+.d-device .burn {
+  --sand: var(--ink);
+}
+.burn.only {
+  justify-content: center;
+}
+.clock span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.clock b {
+  min-width: 3.1em;
+  font-size: 18px;
+  font-weight: 800;
+  text-align: end;
+}
+.flame {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  transform-origin: 50% 90%;
+  animation: flame 1s steps(2, jump-none) infinite;
+}
+@keyframes flame {
+  to {
+    transform: scale(0.86, 1.08);
+  }
+}
+.burn.sand {
+  justify-content: center;
+  gap: 14px;
+}
+.sand div {
+  display: grid;
+  line-height: 1.25;
+}
+.sand b {
+  font-size: 18px;
+}
+.hour {
+  flex: none;
+  height: 50px;
+}
+.hour rect {
+  transition: transform 900ms linear;
+}
+.fall {
+  stroke: var(--sand);
+  stroke-width: 2.5;
+  stroke-dasharray: 3 4;
+  animation: fall 700ms linear infinite;
+}
+@keyframes fall {
+  to {
+    stroke-dashoffset: -7;
+  }
+}
+.burn.curve {
+  display: block;
+}
+.curve svg {
+  display: block;
+  width: 100%;
+  height: min(7.4cqh, 46px);
+  overflow: visible;
+}
+.curve path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.curve .base {
+  stroke-width: 1.5;
+  opacity: 0.35;
+}
+.curve .next {
+  stroke-dasharray: 1 7;
+}
+.curve circle {
+  fill: currentColor;
+}
+.curve .beat {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: beat 2s ease-out infinite;
+}
+@keyframes beat {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.5);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+.curve div {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.2;
 }
 
 /* Vaso */
@@ -221,7 +403,7 @@ button:disabled {
   width: 100%;
 }
 .pile {
-  height: min(32cqh, 64cqw);
+  height: min(var(--rest), 64cqw);
   flex: none;
   overflow: visible;
 }
@@ -231,11 +413,11 @@ button:disabled {
     opacity 320ms var(--out);
 }
 .duo .num {
-  font-size: min(19cqh, 33cqw);
+  font-size: min(33cqw, calc((var(--rest) - 26px) / 0.9));
   letter-spacing: -0.04em;
 }
 .duo .num.long {
-  font-size: min(14cqh, 24cqw);
+  font-size: min(24cqw, calc((var(--rest) - 26px) / 0.9));
 }
 
 /* Aparato */
@@ -289,10 +471,14 @@ button:disabled {
 .d-sign .face .num {
   color: var(--glow);
   text-shadow: 0 0 22px color-mix(in srgb, var(--glow) 55%, transparent);
-  font-size: min(17cqh, 34cqw);
+  font-size: min(34cqw, calc(0.46 * var(--rest)));
 }
 .d-sign .face .num.long {
-  font-size: min(13cqh, 26cqw);
+  font-size: min(26cqw, calc(0.38 * var(--rest)));
+}
+.d-sign .face .unit {
+  font-size: 15px;
+  margin: 0;
 }
 .d-sign .joke {
   font-family: "Tilt Neon", sans-serif;
@@ -300,43 +486,37 @@ button:disabled {
   margin: 0;
 }
 
-/* Palanca */
+/* Palanca: dos mitades; la parte rellena muestra el modo en uso. */
 .lever {
   flex: none;
   align-self: center;
   position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  width: 232px;
   height: 44px;
-  padding: 0 6px;
+  border-radius: 22px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
   font-size: 15px;
-  font-weight: 500;
-}
-.lever[aria-checked="false"] span:first-child,
-.lever[aria-checked="true"] span:last-child {
   font-weight: 700;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
 }
-.lever b {
-  width: 76px;
-  height: 34px;
-  border-radius: 17px;
-  box-shadow: inset 0 0 0 2px currentColor;
+.lever span {
   position: relative;
 }
-.lever b::after {
-  content: "";
+.lever[aria-checked="false"] span:nth-child(2),
+.lever[aria-checked="true"] span:nth-child(3) {
+  color: var(--bg);
+}
+.lever b {
   position: absolute;
-  top: 5px;
-  left: 5px;
-  width: 34px;
-  height: 24px;
-  border-radius: 12px;
-  background: currentColor;
+  inset: 4px 50% 4px 4px;
+  border-radius: 18px;
+  background: var(--ink);
   transition: transform 200ms var(--out);
 }
-.lever[aria-checked="true"] b::after {
-  transform: translateX(32px);
+.lever[aria-checked="true"] b {
+  transform: translateX(100%);
 }
 
 /* Botones: agua a la izquierda, trago al centro, quitar a la derecha */
@@ -457,13 +637,13 @@ button:disabled {
   --onact: var(--glow);
 }
 .count .face .num {
-  font-size: min(34cqh, 56cqw);
+  font-size: min(31cqh, 56cqw);
   color: inherit;
   text-shadow: none;
 }
 .count .go {
-  width: min(19cqh, 100px);
-  font-size: 22px;
+  width: min(19cqh, 100px, calc((100cqw - 136px) / 2));
+  font-size: min(22px, 6.6cqw);
 }
 .count .sip {
   background: transparent;
@@ -603,12 +783,6 @@ dd {
   display: grid;
   place-items: center;
 }
-.swatches i {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent);
-}
 .swatches [aria-pressed="true"] i {
   box-shadow:
     0 0 0 3px var(--bg),
@@ -673,13 +847,19 @@ dd {
 /* Vista previa del diseño en Ajustes */
 .peek {
   position: relative;
-  height: 210px;
+  height: 290px;
   overflow: hidden;
   border-radius: 24px;
   display: flex;
   flex-direction: column;
   container-type: size;
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 25%, transparent);
+}
+.peek .curve svg {
+  height: 40px;
+}
+.peek .burn {
+  margin: 0 16px 10px;
 }
 .peek .face {
   padding: 12px;
@@ -689,27 +869,28 @@ dd {
   border-radius: 24px;
 }
 .peek .num {
-  font-size: 58cqh;
+  font-size: 42cqh;
 }
 .peek .read .num {
-  font-size: 22cqh;
+  font-size: 17cqh;
 }
 .peek .duo .num {
-  font-size: 48cqh;
+  font-size: 34cqh;
 }
 .peek .pile {
-  height: 86cqh;
+  height: 60cqh;
 }
 .d-sign .peek .ring {
   inset: 10px 0;
   height: calc(100% - 20px);
 }
 .d-sign .peek .face .num {
-  font-size: 36cqh;
+  font-size: 26cqh;
 }
 
 @media (prefers-reduced-motion: reduce) {
   * {
+    animation: none !important;
     transition: none !important;
   }
 }
