@@ -1,5 +1,7 @@
 # Golden Chip
 
+> **Se mudó** a [Andresx94/juegos](https://github.com/Andresx94/juegos), carpeta `golden-chip`. Este repositorio queda como respaldo: su página solo muestra un aviso con el enlace a la dirección nueva.
+
 Un alcoholímetro de broma para el teléfono. Marcas cada trago, el nivel sube, y con las horas baja solo.
 
 ## Cómo se juega
